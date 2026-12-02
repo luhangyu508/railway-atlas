@@ -38,8 +38,6 @@ function networkDirectory(data, build, atlasRows, facts) {
   for (const group of data.groups) networkGroup.add(new Option(group.name,group.id));
   const checklistEntries = data.checklist.items.map(row => build(row, "checklist",
     [row.raw,row.displayName,row.name,row.scope,networkGroups.get(row.groupId).name,...(atlasRows.get(row.lineId)?.aliases || [])]));
-  for (const [code,count] of Object.entries(data.stats.byStatus))
-    networkState.add(new Option(statusName(code)+" · "+count,code));
   q("#network-summary").textContent=data.checkedAt+" 核对 · "+data.stats.groups+" 个清单分组，共 "+
     data.stats.entries+" 项。跨通道出现的线路按所在分组分别列出。";
   return networkRows.map(row=>build(row,"networks",[row.raw,row.name,row.scope,networkGroups.get(row.groupId).name,
@@ -55,15 +53,15 @@ function networkSources(refs) {
 function showNetworkDetail(row,focus) {
   const group=networkGroups.get(row.groupId);
   const links=[];
-  if(row.lineId)links.push(siteLink(recordLink(row.lineId),"相关线路百科"));
+  if(row.lineId)links.push(siteLink(recordLink(row.lineId) + (row.lineScope ? "&scope=" + encodeURIComponent(row.lineScope) : ""), "相关线路百科"));
   if(row.lineId&&["operating","partial"].includes(row.status)) {
     const mapParams = new URLSearchParams({line: row.lineId});
     const ids = (row.sectionLinks || []).map(section => section.id);
     const scope = ids.length && (networkAtlas.get(row.lineId)?.namedScopes || []).find(candidate =>
       candidate.sectionIds.length === ids.length && ids.every(id => candidate.sectionIds.includes(id))
     );
-    if (scope) mapParams.set("scope", scope.name);
-    links.push(siteLink("./?" + mapParams, scope ? "查看本项区段地图" : "查看百科已收录线位"));
+    if (row.lineScope || scope) mapParams.set("scope", row.lineScope || scope.name);
+    links.push(siteLink("./?" + mapParams, mapParams.has("scope") ? "查看本项区段地图" : "查看百科已收录线位"));
   }
   if(row.parameterId){
     const query=new URLSearchParams({id:row.parameterId});
@@ -83,7 +81,7 @@ function showNetworkDetail(row,focus) {
     (atlasRow.scope?'<p class="detail-foot">'+esc(atlasRow.scope)+'</p>':''):'';
   const members=(row.members||[]).map(member=>
     '<div><h4>'+esc(member.name)+' · '+esc(statusName(member.status))+'</h4><p>'+esc(member.scope||"")+'</p>'+
-    (member.lineId?'<p>'+siteLink(recordLink(member.lineId),"查看"+networkAtlas.get(member.lineId).name+"百科")+'</p>':"")+
+    (member.lineId?'<p>'+siteLink(recordLink(member.lineId) + (member.lineScope ? "&scope=" + encodeURIComponent(member.lineScope) : ""), "查看"+networkAtlas.get(member.lineId).name+"百科")+'</p>':"")+
     (member.opened?'<p>开通节点 · '+esc(member.opened)+'</p>':"")+
     (member.sources?.length?networkSources(member.sources):"")+'</div>'
   ).join("");
@@ -102,7 +100,6 @@ function showNetworkDetail(row,focus) {
     (row.passengerScope?'<p><b>客运情况</b>　'+esc(row.passengerScope)+'</p>':'')+
     (measurements.length?metrics(measurements):"")+
     (members?'<section class="network-members"><h3>逐段核验</h3>'+members+'</section>':'')+
-    (row.membership==="verified"?'<p class="detail-foot">通道归属已有出处，见下列资料。</p>':'')+
     archive+
     (fact&&!atlasRow?'<details class="scope-spec"><summary>'+esc(fact.name)+' · 公开线路资料</summary>'+publicSection(fact)+'</details>':'')+
     (row.parameterId?'<details class="scope-spec network-parameters"><summary>查看已收录的区段技术参数</summary><div class="parameter-slot"></div></details>':'')+

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-22",
+  "updatedAt": "2026-12-03",
   "description": "本期选录跨区域或衔接重要铁路枢纽、已有客运资料的干线。普通铁路可兼办货运，部分运营线路按已收录区段展示。",
   "lines": [
     {
@@ -107,7 +107,25 @@
       "id": "r06"
     },
     {
-      "id": "r07"
+      "id": "r07",
+      "passengerSources": [
+        {
+          "title": "中国动车组资料使用约定及署名",
+          "url": "https://www.china-emu.cn/About/Agreement/"
+        },
+        {
+          "title": "福建省已开通运营项目基本情况",
+          "url": "https://fgw.fujian.gov.cn/ztzl/tljsbgs/fjstlfzqk/fjtlfzgk/202401/t20240118_6382963.htm"
+        },
+        {
+          "title": "福厦铁路开通十周年：首班列车的运营记录",
+          "url": "https://fj.people.com.cn/n2/2020/0430/c181466-33988228.html"
+        },
+        {
+          "title": "福建省已开通运营项目基本情况",
+          "url": "https://fgw.fj.gov.cn/ztzl/tljsbgs/fjstlfzqk/fjtlfzgk/202401/t20240118_6382963.htm"
+        }
+      ]
     },
     {
       "id": "r09"
@@ -522,27 +540,6 @@
       }
     },
     {
-      "id": "hs-hangyong",
-      "passengerSource": {
-        "title": "中国动车组资料使用约定及署名",
-        "url": "https://www.china-emu.cn/About/Agreement/"
-      }
-    },
-    {
-      "id": "rail-yongtaiwen",
-      "passengerSource": {
-        "title": "中国动车组资料使用约定及署名",
-        "url": "https://www.china-emu.cn/About/Agreement/"
-      }
-    },
-    {
-      "id": "rail-wenfu",
-      "passengerSource": {
-        "title": "福建省已开通运营项目基本情况",
-        "url": "https://fgw.fujian.gov.cn/ztzl/tljsbgs/fjstlfzqk/fjtlfzgk/202401/t20240118_6382963.htm"
-      }
-    },
-    {
       "id": "hs-guangshan",
       "passengerSource": {
         "title": "广汕高铁通车：正线里程、八座车站与枢纽接入",
@@ -788,20 +785,6 @@
       }
     },
     {
-      "id": "rail-fuxia-2010",
-      "passengerSource": {
-        "title": "福厦铁路开通十周年：首班列车的运营记录",
-        "url": "https://fj.people.com.cn/n2/2020/0430/c181466-33988228.html"
-      }
-    },
-    {
-      "id": "rail-xiashen",
-      "passengerSource": {
-        "title": "福建省已开通运营项目基本情况",
-        "url": "https://fgw.fj.gov.cn/ztzl/tljsbgs/fjstlfzqk/fjtlfzgk/202401/t20240118_6382963.htm"
-      }
-    },
-    {
       "id": "rail-nanlong",
       "passengerSource": {
         "title": "南平至龙岩铁路29日开通运营",
@@ -853,6 +836,16 @@
           }
         }
       ]
+    },
+    {
+      "id": "hs-lanzhang",
+      "passengerSource": {
+        "title": "甘肃省武威市接入全国高铁网",
+        "publisher": "新华社据中国铁路兰州局集团",
+        "publishedAt": "2024-06-30",
+        "checkedAt": "2026-12-03",
+        "url": "https://finance.people.com.cn/n1/2024/0630/c1004-40267228.html"
+      }
     }
   ]
 }

@@ -48,6 +48,7 @@ async function openCatalog() {
       row.start,
       row.end,
       ...row.aliases, ...(row.searchTerms || []), ...(row.scopeNames || []),
+      ...(row.namedScopes || []).flatMap(s => s.aliases || []),
       trafficLabel(row),
       ...row.cities,
       ...stationSearchTerms(row), ...(row.stationAliases || [])
@@ -69,6 +70,10 @@ async function openCatalog() {
         (!history || row.historical) &&
         text.includes(term)
     );
+    if (term) {
+      const exactName = r => [r.name, r.name.replace("高速铁路", "高铁")].some(name => name.toLocaleLowerCase() === term);
+      matches.sort((a, b) => Number(exactName(b.row)) - Number(exactName(a.row)));
+    }
     showStationMatches(q("#station-hits"), matches.map(({ row }) => row), term);
     const pages = Math.max(1, Math.ceil(matches.length / limit));
     page = Math.min(page, pages);
@@ -79,9 +84,10 @@ async function openCatalog() {
         .slice((page - 1) * limit, page * limit)
         .map(({ row: r }) => {
           const pic = r.cover;
+          const scope = (r.namedScopes || []).find(s => s.name.toLocaleLowerCase() === term || s.aliases?.some(alias => alias.toLocaleLowerCase() === term));
           return (
             '<a class="catalog-card" href="' +
-            recordLink(r.id) +
+            recordLink(r.id) + (scope ? "&amp;scope=" + encodeURIComponent(scope.name) : "") +
             '">' +
             (pic?.src
               ? '<img loading="lazy" src="' +
@@ -93,7 +99,7 @@ async function openCatalog() {
             '<div class="catalog-copy">' +
             flag(r.type) +
             "<h2>" +
-            esc(r.name) +
+            esc(scope ? r.name + " · " + scope.name : r.name) +
             "</h2><p>" +
             icon("pin", 14) +
             esc(optionalText(r.start)) +

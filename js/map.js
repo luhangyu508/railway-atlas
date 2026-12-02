@@ -41,6 +41,7 @@ const routesById = new Map(),
   sections = new Map(),
   searchText = new Map();
 const visible = new Map(),
+  stationMarkers = new Map(),
   coarseGeometry = new Map(),
   fineGeometry = new Map(),
   pending = new Map();
@@ -164,12 +165,16 @@ function renderButtons() {
   const count = filterKeys.filter((k) => filters[k] && filters[k] !== "all").length;
   q("#filter-summary").textContent = count ? "筛选条件 · " + count : "更多筛选";
 }
+function railwaySearchName(name) {
+  return name.trim().toLowerCase().replace(/高速铁路$/, "高铁").replace(/客运专线$/, "客专");
+}
 function scopeForSearch(route, term = q("#search").value.trim()) {
   if (!term || term === route.name) return null;
-  const shortName = name => name.replace(/(?:高速铁路|客运专线|高铁|铁路)$/, "");
-  return (route.namedScopes || []).find(scope =>
-    scope.name === term || (term.length >= 2 && shortName(scope.name) === shortName(term))
-  ) || null;
+  const key = railwaySearchName(term);
+  const scopes = route.namedScopes || [];
+  const exact = scopes.find(scope => [scope.name, ...(scope.aliases || [])].some(name => railwaySearchName(name) === key));
+  if (exact) return exact;
+  return scopes.find(scope => railwaySearchName(scope.name).replace(/(?:高铁|客专|铁路)$/, "") === key) || null;
 }
 function scopeEndpoints(refs) {
   const first = refs[0], last = refs.at(-1);
@@ -436,15 +441,20 @@ function scheduleDraw() {
 }
 // Stations and tracks share one hit surface, so transparent canvas areas stay clickable.
 async function drawStations() {
-  stations.clearLayers();
-  if ((!selected && map.getZoom() < 6.7) || !q("#places-on").checked) return;
-  if (!stationRecords) {
-    if (!stationLoading)
-      stationLoading = atlasRead("network.json").finally(() => (stationLoading = null));
-    stationRecords = (await stationLoading).stations;
-    if ((!selected && map.getZoom() < 6.7) || !q("#places-on").checked) return;
+  const showStations = () => q("#places-on").checked && (selected || map.getZoom() >= 6.7);
+  if (!showStations()) {
     stations.clearLayers();
+    stationMarkers.clear();
+    return;
   }
+  if (!stationRecords) {
+    stationLoading ||= atlasRead(registry.mapStations || "network.json")
+      .then(data => stationRecords = registry.mapStations ? data : data.stations)
+      .finally(() => { stationLoading = null; });
+    await stationLoading;
+    if (!showStations()) return;
+  }
+  const retained = new Set();
   const viewport = map.getBounds(),
     drawn = new Set(),
     selectedLine = selected ? active : null;
@@ -467,13 +477,20 @@ async function drawStations() {
       cell = Math.floor(xy.x / 18) + "," + Math.floor(xy.y / 18);
     if (!s.lineIds.includes(selectedLine) && drawn.has(cell)) continue;
     drawn.add(cell);
+    retained.add(s.id);
+    const radius = selectedLine && s.lineIds.includes(selectedLine) ? 4.8 : 3.4;
+    const existing = stationMarkers.get(s.id);
+    if (existing) {
+      if (existing.getRadius() !== radius) existing.setRadius(radius);
+      continue;
+    }
     const marker = L.circleMarker([s.coordinate[1], s.coordinate[0]], {
       renderer: draw,
       weight: 1.5,
       color: "#2e5a50",
       fillColor: "#fff",
       fillOpacity: 1,
-      radius: selectedLine && s.lineIds.includes(selectedLine) ? 4.8 : 3.4
+      radius
     })
       .addTo(stations)
       .bindTooltip(esc(stationLabel(s.name)), { className: "station-label", direction: "top" });
@@ -484,6 +501,13 @@ async function drawStations() {
         encodeURIComponent(s.id) +
         '">查看车站与沿线铁路</a></p>'
     );
+    stationMarkers.set(s.id, marker);
+  }
+  for (const [id, marker] of stationMarkers) {
+    if (!retained.has(id)) {
+      stations.removeLayer(marker);
+      stationMarkers.delete(id);
+    }
   }
 }
 function renderLegend() {
@@ -593,7 +617,7 @@ function showCard(id, focus = true, scope = null) {
   activeScope = scope;
   selected = focus;
   const card = q("#card"),
-    link = "line.html?id=" + encodeURIComponent(id) + (scope ? "#section-" + encodeURIComponent(scope.sectionIds[0]) : ""),
+    link = "line.html?id=" + encodeURIComponent(id) + (scope ? "&scope=" + encodeURIComponent(scope.name) + "#section-" + encodeURIComponent(scope.sectionIds[0]) : ""),
     photo = scope ? null : r.cover;
   if (focus) {
     focusedNode = null;
@@ -773,7 +797,10 @@ function startEvents() {
   q("#search").oninput = applyFilters;
   q("#search").onkeydown = (e) => {
     if (e.key !== "Enter" || !matches.length) return;
-    const route = matches.find(r => scopeForSearch(r)) || matches[0];
+    const term = railwaySearchName(q("#search").value);
+    const route = matches.find(r => railwaySearchName(r.name) === term)
+      || matches.find(r => r.aliases.some(alias => railwaySearchName(alias) === term))
+      || matches.find(r => scopeForSearch(r, term)) || matches[0];
     showCard(route.id, true, scopeForSearch(route));
   };
   q("#plus").onclick = () => map.zoomIn();
@@ -834,7 +861,15 @@ function startEvents() {
   map.on("moveend", scheduleDraw);
 }
 async function start() {
-  [registry, routes] = await Promise.all([atlasManifest(), atlasIndex()]);
+  const overviewReady = atlasRead("overview.geojson").then(overview => {
+    for (const feature of overview.features) coarseGeometry.set(feature.properties.sectionId, feature);
+    overviewLoaded = true;
+  }, () => { overviewLoaded = false; });
+  const [manifest, index, trunkCatalog] = await Promise.all([
+    atlasManifest(), atlasIndex(), readData("catalog/passenger-trunks.json")
+  ]);
+  registry = manifest;
+  routes = index;
   for (const r of routes) {
     routesById.set(r.id, r);
     r.sections.sort((a, b) => a.order - b.order);
@@ -847,7 +882,7 @@ async function start() {
         r.name.replace("高速铁路", "高铁"),
         r.start,
         r.end,
-        ...r.aliases, ...(r.searchTerms || []), ...(r.scopeNames || []), ...r.namedScopes.map(s => s.name),
+        ...r.aliases, ...(r.searchTerms || []), ...(r.scopeNames || r.namedScopes.map(s => s.name)), ...r.namedScopes.flatMap(s => s.aliases || []),
         trafficLabel(r),
         ...r.cities,
         ...stationSearchTerms(r),
@@ -863,7 +898,6 @@ async function start() {
       if (!sections.has(ref.id))
         sections.set(ref.id, { ...ref, bounds: ref.bbox ? toBounds(ref.bbox) : null });
   }
-  const trunkCatalog=await readData("catalog/passenger-trunks.json");
   trunkIds=new Set(trunkCatalog.lines.map(r=>r.id));
   const order=new Map(trunkCatalog.lines.map((r,index)=>[r.id,index]));
   routes=[...routes].sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));
@@ -888,10 +922,9 @@ async function start() {
     showCard(initial, true, target.namedScopes.find(scope => scope.name === initialQuery.get("scope")) || null);
   } else if (!initialQuery.has("junction") && !mobile.matches && matches.some(r => r.id === "r01")) showCard("r01", false);
   initJunctions().catch(() => reportError("枢纽节点暂时无法读取，请刷新重试。"));
-  const overview = await atlasRead("overview.geojson");
-  for (const feature of overview.features) coarseGeometry.set(feature.properties.sectionId, feature);
-  overviewLoaded = true;
-  scheduleDraw();
+  await overviewReady;
+  if (overviewLoaded) scheduleDraw();
+  else reportError("地图线路图形暂未载入，请刷新重试。");
 }
 start().catch((e) => {
   console.error(e);

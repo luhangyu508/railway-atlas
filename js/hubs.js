@@ -34,7 +34,7 @@ async function hubs() {
     document.title=node.name+' · 中国铁路图鉴';
     pane.innerHTML='<h2>'+esc(node.name)+'</h2><p>'+esc(statusName(node.statusCode))+' · 线路所</p><p>'+esc(node.notes)+'</p>'+
       (hub?link(hubLink(hub.id),hub.name):'')+(node.coordinate?link('./?junction='+encodeURIComponent(node.id),'在全国地图定位'):'<p>坐标待核实。</p>')+
-      '<h3>有资料关联的线路</h3><div class="chips">'+node.lineIds.map(k=>link(recordLink(k),routes.get(k).name)).join('')+'</div>'+
+      '<h3>关联线路</h3><div class="chips">'+node.lineIds.map(k=>link(recordLink(k),routes.get(k).name)).join('')+'</div>'+
       '<h3>资料与位置来源</h3>'+sourceList([...(node.sources||[]),...(node.coordinateSources||[])]);
   } else if(hub){
     const stops=hub.stationIds?.length?(await atlasRead('network.json')).stations.filter(s=>hub.stationIds.includes(s.id)):[];
@@ -43,7 +43,7 @@ async function hubs() {
       (hub.notes?'<p>'+esc(hub.notes)+'</p>':'')+
       (hub.connectorLineIds?.length?'<h3>已收录联络线</h3><div class="chips">'+hub.connectorLineIds.map(k=>link(recordLink(k),routes.get(k).name)).join('')+'</div>':'')+
       (local.length?'<h3>已收录线路所</h3><div class="chips">'+local.map(j=>link(junctionLink(j.id),j.name)).join('')+'</div>':'')+
-      (stops.length?'<h3>已关联车站</h3><div class="chips">'+stops.map(s=>link(stationLink(s.id),s.name)).join('')+'</div>':'')+
+      (stops.length?'<h3>枢纽车站</h3><div class="chips">'+stops.map(s=>link(stationLink(s.id),s.name)).join('')+'</div>':'')+
       '<h3>资料来源</h3>'+sourceList(hub.sources);
   } else if(params.has('junction')||params.has('hub')) pane.innerHTML='<h2>未找到记录</h2><p>可通过名称查找已收录枢纽或线路所。</p>';
   else pane.innerHTML='<h2>已收录联络线</h2><div class="related-list">'+connectors.map(r=>'<a class="related-entry" href="'+recordLink(r.id)+'"><b>'+esc(r.name)+'</b><small>'+esc([r.start,r.end].filter(Boolean).join(' — '))+'</small></a>').join('')+'</div>';

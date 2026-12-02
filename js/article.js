@@ -45,10 +45,10 @@ function sources(items) {
 function verificationHistory(review) {
   if (!review) return "";
   const list = (rows) => "<ul>" + rows.map((text) => "<li>" + esc(text) + "</li>").join("") + "</ul>";
-  return '<section id="verification"><h3>资料核验 · ' + esc(review.checkedAt) + "</h3>" +
+  return '<details class="section-row" id="verification"><summary>资料核验 · ' + esc(review.checkedAt) + "</summary>" +
     list(review.added) +
     (review.remaining.length ? '<details class="section-row"><summary>尚缺哪些资料</summary>' + list(review.remaining) + "</details>" : "") +
-    '<details class="section-row"><summary>查看本次核验来源</summary>' + sources(review.sources) + "</details></section>";
+    '<details class="section-row"><summary>查看本次核验来源</summary>' + sources(review.sources) + "</details></details>";
 }
 function sourceDetails(r) {
   const labels = {
@@ -144,14 +144,15 @@ function management(r) {
         "</details>"
     : "";
 }
-function infoSection(section) {
+function infoSection(section, scopes, mapLink) {
+  const scope = scopes[0];
   const reverse = section.direction === "reverse";
   const start = reverse ? section.end : section.start;
   const end = reverse ? section.start : section.end;
   const name = reverse && section.name === section.start + "—" + section.end ? start + "—" + end : section.name;
   const mark = (section.historical ? "历史线位 · " : "") + statusName(section.statusCode);
   const range = [section.validFrom, section.validTo].some(Boolean)
-    ? [section.validFrom || "起始日期待补充", section.validTo || "结束日期未载"].join(" 至 ")
+    ? (section.validTo ? (section.validFrom || "起始日期待补充") + " 至 " + section.validTo : "自 " + section.validFrom + " 起")
     : "待补充";
   const history = (section.phaseHistory || [])
     .map((e) => "<p>" + esc(e.date) + " · " + esc(e.event) + "</p>")
@@ -159,8 +160,8 @@ function infoSection(section) {
   return (
     '<details class="section-row" id="section-' +
     esc(section.id) +
-    '" open><summary>' +
-    esc(name) +
+    '"><summary>' +
+    esc(scope?.name || name) +
     '<span class="section-meta">' +
     esc(mark) +
     "</span></summary><p>" +
@@ -169,13 +170,16 @@ function infoSection(section) {
     esc(optionalText(end)) +
     "</p>" +
     facts([
-      ["资料里程", distanceLabel(section.lengthKm)],
+      [section.lengthScope?.includes("计价") ? "区段计价里程" : "资料里程", distanceLabel(section.lengthKm)],
+      ...(section.designSpeed ? [["设计速度", section.designSpeed]] : []),
+      ...(section.operatingSpeed ? [["运营速度", section.operatingSpeed]] : []),
       ["有效期", range],
       ["轨迹", section.bbox ? "已收录" : "走向待补充"]
     ]) +
-    (section.scope ? "<p>" + esc(section.scope) + "</p>" : "") +
-    (section.notes ? note(section.notes) : "") +
+    [...new Set([...scopes.map(s => s.scope), section.scope, section.lengthScope || section.notes].filter(Boolean))].map(note).join("") +
+    (section.bbox ? scopes.map(s => '<p><a class="context-link" href="' + mapLink + '&amp;scope=' + encodeURIComponent(s.name) + '">' + esc(scopes.length > 1 ? s.name + " · 区段地图" : "在地图上查看本段") + '</a></p>').join("") : "") +
     history +
+    (section.projectLength?.sources ? sources(section.projectLength.sources.filter(ref => !(section.sources || []).some(source => source.url === ref.url))) : "") +
     sources(section.sources) +
     "</details>"
   );
@@ -319,15 +323,14 @@ function stationContent(r) {
   const sequence = roster.groups?.length
     ? roster.groups.map(group => '<h3>' + esc(group.name) + '</h3>' + stationList(group.stationIds.map(id => lookup.get(id)))).join('')
     : stationList(r.stationRefs);
-  return '<p class="station-count">已收录 ' + r.stationRefs.length + ' 座车站</p>' +
-    (roster.scope ? note(roster.scope) : '') +
-    sequence +
+  return sequence +
     (connections ? '<h3>枢纽或联络线接入站</h3>' + connections : '') +
     (roster.auxiliaryStations?.length ? '<h3>另列技术节点</h3><p>' + esc(roster.auxiliaryStations.join('、')) + '</p>' : '') +
-    (roster.sources?.length ? '<details class="section-row"><summary>查看站表依据</summary>' + sources(roster.sources) + '</details>' : '');
+    (roster.scope || roster.sources?.length ? '<details class="section-row"><summary>站表口径与出处</summary>' + (roster.scope ? note(roster.scope) : '') + sources(roster.sources) + '</details>' : '');
 }
-async function drawArticleMap(r) {
-  const located = r.sections.filter((s) => s.bbox);
+async function drawArticleMap(r, scope) {
+  const sections = scope ? r.sections.filter(s => scope.sectionIds.includes(s.id)) : r.sections;
+  const located = sections.filter(s => s.bbox);
   if (!located.length) return;
   const results = await Promise.allSettled(
     located.map((s) => atlasRead("geometry/" + encodeURIComponent(s.id) + ".geojson"))
@@ -336,12 +339,16 @@ async function drawArticleMap(r) {
   addBase(map);
   const lines = L.featureGroup().addTo(map),
     captions = [];
-  const gaps = r.sections.filter((section) => !section.bbox && section.statusCode === 'operating');
+  const gaps = sections.filter((section) => !section.bbox && section.statusCode === 'operating');
   if (gaps.length) captions.push('下列运营区段的轨迹待核实：' + gaps.map((section) => section.name).join('、') + '。');
-  const plottedStations = passengerStops(r).filter(s => s.coordinate);
+  const inView = ([lon, lat]) => !scope || located.some(s => {
+    const [west, south, east, north] = s.bbox;
+    return lon >= west - 0.01 && lon <= east + 0.01 && lat >= south - 0.01 && lat <= north + 0.01;
+  });
+  const plottedStations = passengerStops(r).filter(s => s.coordinate && inView(s.coordinate));
   const plottedNames = new Set(r.stationRefs.map(s => s.name));
   for (const node of r.junctions || []) {
-    if (!node.coordinate) continue;
+    if (!node.coordinate || !inView(node.coordinate)) continue;
     const [lon, lat] = node.coordinate;
     plottedNames.add(node.name);
     L.marker([lat, lon], {title:node.name, icon:L.divIcon({className:'junction-pin',html:'<span></span>',iconSize:[20,20],iconAnchor:[10,10]})})
@@ -408,6 +415,7 @@ async function drawArticleMap(r) {
 }
 function addSectionParameters(line) {
   const panel = q("#section-specs");
+  if (!panel) return;
   const content = panel.querySelector(".section-spec-facts");
   let loading = false;
   panel.addEventListener("toggle", async () => {
@@ -454,7 +462,8 @@ function addSectionParameters(line) {
   });
 }
 async function article() {
-  const id = resolveLineAddress(await atlasManifest(), "id") || "";
+  const manifest = await atlasManifest();
+  const id = resolveLineAddress(manifest, "id") || "";
   let r;
   try {
     if (/^[a-zA-Z0-9_-]+$/.test(id)) r = await atlasRead("lines/" + encodeURIComponent(id) + ".json");
@@ -467,10 +476,13 @@ async function article() {
     return;
   }
   const serviceDB = await atlasRead("services.json");
-  const photos = r.photos || [],
-    p = photos[0],
-    mapped = r.sections.some((s) => s.bbox);
+  const photos = r.photos || [], p = photos[0];
   const mapLink = "./?line=" + encodeURIComponent(id);
+  const requestedScope = new URLSearchParams(location.search).get("scope");
+  const scopes = r.namedScopes || [];
+  const selectedScope = scopes.find(scope => scope.name === requestedScope);
+  const mapped = r.sections.some(s => s.bbox && (!selectedScope || selectedScope.sectionIds.includes(s.id)));
+  const returnMap = mapLink + (selectedScope ? "&amp;scope=" + encodeURIComponent(selectedScope.name) : "");
   document.title = r.name + " · 中国铁路图鉴";
   const stationList = stationContent(r);
   const entries = [
@@ -478,7 +490,7 @@ async function article() {
       "overview",
       "线路概览",
       (r.intro ? "<p>" + esc(r.intro) + "</p>" : note("线路简介待补充。")) +
-        (r.scope
+        (r.scope && r.scope !== r.lengthScope && r.scope !== r.intro
           ? '<div class="scope">' + icon("info", 16) + "<span>" + esc(r.scope) + "</span></div>"
           : "") +
         facts([
@@ -498,7 +510,7 @@ async function article() {
           ["更新时间", r.updatedAt]
         ]) +
         (passengerStops(r).length ? '<p><a class="context-link" href="#stations">查看沿线 ' + passengerStops(r).length + ' 座' + (r.majorPassengerStationIds ? '主要客运站' : '车站') + '</a></p>' : '') +
-        (r.notes ? note(r.notes) : "") + verificationHistory(r.extensions?.verification) +
+        (r.notes && ![r.scope,r.lengthScope,r.intro].includes(r.notes) ? '<details class="section-row"><summary>档案备注</summary>' + note(r.notes) + '</details>' : "") + verificationHistory(r.extensions?.verification) +
         management(r) + '<div id="line-checklist"></div>' +
         (r.extensions?.operatingRoutes?.length ? "<h3>组成线路</h3>" + r.extensions.operatingRoutes.map(branch => {
           const stations = r.stationRefs;
@@ -519,19 +531,19 @@ async function article() {
       mapped
         ? '<div id="detail-map" aria-label="' +
           esc(r.name) +
-          '线路地图"></div><div class="map-note"><span id="geometry-caption"></span><a href="' +
-          mapLink +
+          '线路地图"></div><div class="map-note"><details><summary>轨迹来源与覆盖范围</summary><span id="geometry-caption"></span></details><a href="' +
+          returnMap +
           '">在全国地图中定位</a></div>'
-        : note("走向待补充。已收录的文字和来源见下方档案。")
+        : note("走向待补充。")
     ],
     [
       "sections",
       "已收录区段",
-      (r.namedScopes || []).map(scope => '<div class="related-entry"><a href="' +
+      scopes.filter(scope => scope.sectionIds.length > 1).map(scope => '<div class="related-entry"><a href="' +
         mapLink + '&amp;scope=' + encodeURIComponent(scope.name) + '">' + esc(scope.name) +
         '</a><small>' + esc(scope.scope) + '</small></div>').join("") +
       (r.sections.length
-        ? '<div class="section-rows">' + r.sections.map(infoSection).join("") + "</div>"
+        ? '<div class="section-rows">' + r.sections.map(s => infoSection(s, scopes.filter(scope => scope.sectionIds.length === 1 && scope.sectionIds[0] === s.id), mapLink)).join("") + "</div>"
         : note("区段资料待补充。"))
     ],
     [
@@ -543,7 +555,7 @@ async function article() {
     ],
     [
       "technology",
-      "线路特点",
+      r.extensions?.technicalTables?.length ? "技术参数与线路特点" : "线路特点",
       (r.features.length
         ? r.features.map((t) => "<p>" + esc(t) + "</p>").join("")
         : r.extensions?.technicalTables?.length
@@ -552,9 +564,11 @@ async function article() {
         (r.extensions?.mixedTraffic ? "<h3>客货共线与分类依据</h3>" +
           note(r.extensions.mixedTraffic.note) + sources(r.extensions.mixedTraffic.sources) : "") +
         technicalTables(r.extensions?.technicalTables) +
+        (r.extensions?.parameterDocuments?.length ? '<h3>分线参数档案</h3><div class="chips">' +
+          r.extensions.parameterDocuments.map(doc => '<a class="context-link" href="' + esc(parameterLink(doc)) + '">' + esc(doc.name) + '</a>').join('') + '</div>' :
         '<details class="section-row" id="section-specs"><summary>查看分区段技术参数</summary><div class="section-spec-facts">正在读取参数…</div></details><p><a class="inline" href="' +
         esc(r.parameterRef ? parameterLink(r.parameterRef) : "line-parameters.html?q=" + encodeURIComponent(r.name)) +
-        '">查阅本站区段参数表</a></p>'
+        '">查阅本站区段参数表</a></p>')
     ],
     ["stations", r.majorPassengerStationIds ? "主要客运站" : "沿线车站", stationList + (r.majorPassengerStationIds ? "" : routePointTable(r.extensions?.routePoints))],
     ["connections", "线路交会", relationContent(r) +
@@ -600,7 +614,7 @@ async function article() {
     '</div><aside class="article-nav"><strong>本页目录</strong>' +
     entries.map(([anchor, title]) => '<a href="#' + anchor + '">' + title + "</a>").join("") +
     '<a class="primary" href="' +
-    mapLink +
+    returnMap +
     '">' +
     icon("map", 16) +
     "返回线路地图</a></aside></div>";
@@ -629,9 +643,11 @@ async function article() {
       '<p><a class="inline" href="national.html?view=networks&amp;id='+encodeURIComponent(item.id)+'">'+esc(label.get(item.groupId))+" · "+esc(item.raw)+'</a></p>'
     ).join("");
   }).catch(()=>{});
-  if (mapped) await drawArticleMap(r);
-  if (location.hash) {
-    const target = document.getElementById(location.hash.slice(1));
+  if (mapped) await drawArticleMap(r, selectedScope);
+  const anchor = location.hash.slice(1) || (selectedScope && "section-" + selectedScope.sectionIds[0]);
+  if (anchor) {
+    const target = document.getElementById(anchor) || (anchor.startsWith("section-") && manifest.sectionReplacements?.[anchor.slice(8)] && document.getElementById("sections"));
+    if (target?.tagName === "DETAILS") target.open = true;
     target?.scrollIntoView();
   }
 }

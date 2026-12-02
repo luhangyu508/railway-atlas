@@ -33,7 +33,7 @@ async function station() {
     esc(stationLabel(stop.name)) +
     '</h1></div><p class="about-intro">' +
     esc(stop.city || "城市待补充") +
-    " · 本库关联 " +
+    " · " +
     lines.length +
     " 条线路</p>" + (stop.aliases?.length ? '<p>曾用名或别名 · ' + esc(stop.aliases.join('、')) + '</p>' : '') +
     (stop.intro ? '<p class="about-intro">' + esc(stop.intro) + '</p>' : '') +
@@ -52,7 +52,7 @@ async function station() {
         (h) =>
           '<section class="about-block"><h2><a href="hubs.html?hub=' +
           encodeURIComponent(h.id) + '">' + esc(h.name) +
-          '</a></h2><p>已收录的枢纽成员如下。换站行程需另行核实市内交通与接续时间。</p><div class="chips">' +
+          '</a></h2><p>同枢纽其他车站</p><div class="chips">' +
           network.stations
             .filter((s) => s.id !== stop.id && h.stationIds.includes(s.id))
             .map(

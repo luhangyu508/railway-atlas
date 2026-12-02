@@ -33,7 +33,7 @@ function filter() {
   matches=directory.items.filter(r=>!term||r.key.includes(term)||r.aliasKeys?.some(alias=>alias.includes(term)));
   const scoped = (directory.scoped || []).filter(r => term && r.aliasKeys.some(alias => alias.includes(term)));
   directory.scopeHits = scoped.length;
-  q("#parameter-scoped").innerHTML = scoped.map(r => '<a class="context-link" href="' + esc(parameterLink(r.parameterRef)) + '">' + esc(r.name) + ' · 区段参数</a>').join("");
+  q("#parameter-scoped").innerHTML = scoped.map(r => '<a class="context-link" href="' + esc(r.href || parameterLink(r.parameterRef)) + '">' + esc(r.name) + (r.href ? ' · 工程技术标准' : ' · 区段参数') + '</a>').join("");
   if(term)matches.sort((a,b)=>Number(b.key===term)-Number(a.key===term));
   page=0;
 }
@@ -108,6 +108,10 @@ async function choose(item, update=false, focus=false) {
 function promptResult(message) {
   ++generation;selected=null;box.textContent=message;document.title="线路技术参数 · 中国铁路图鉴";
 }
+function parameterPrompt() {
+  if (matches.length) return "请选择线路，查看区段资料。";
+  return directory.scopeHits ? "请选择上方的百科参数条目。" : "没有匹配条目，请更换线路名称。";
+}
 function restore() {
   const params=new URLSearchParams(location.search);
   input.value=params.get("q")||"";
@@ -119,11 +123,11 @@ function restore() {
   const initial=item||exact||(matches.length===1?matches[0]:null)||
     (!input.value.trim()?directory.items.find(r=>r.name==="石济高速铁路"):null);
   if(initial)choose(initial,false,Boolean(item)&&matchMedia("(max-width:740px)").matches);
-  else {promptResult(matches.length?"请选择线路，查看区段资料。":"没有匹配条目，请缩短名称再试。");renderList();}
+  else {promptResult(parameterPrompt());renderList();}
 }
 input.oninput=()=>{
   if(!directory){history.replaceState(null,"",linkFor(null,input.value.trim()));return;}
-  filter();promptResult(matches.length?"请选择线路，查看区段资料。":"没有匹配条目，请缩短名称再试。");renderList();
+  filter();promptResult(parameterPrompt());renderList();
   history.replaceState(null,"",linkFor(null,input.value.trim()));
 };
 input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&matches.length){e.preventDefault();choose(matches[0],true,true);}};
@@ -145,8 +149,9 @@ window.addEventListener("popstate",()=>{if(directory)restore();});
   directory.scoped = [];
   const byId = new Map(directory.items.map(item => [item.id,item]));
   for (const r of rows) {
-    if (!r.parameterRef || !byId.has(r.parameterRef.document)) continue;
     const aliasKeys = [r.name,...(r.aliases || [])].map(key);
+    if (r.technicalTablesAvailable) directory.scoped.push({name:r.name, aliasKeys, href:recordLink(r.id) + "#technology"});
+    if (!r.parameterRef || !byId.has(r.parameterRef.document)) continue;
     if (r.parameterRef.section) directory.scoped.push({...r,aliasKeys});
     else { const item = byId.get(r.parameterRef.document); item.aliasKeys = [...new Set([...(item.aliasKeys || []), ...aliasKeys])]; }
   }

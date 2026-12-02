@@ -92,7 +92,7 @@ function atlasManifest() {
 let manifestRequest, indexRequest;
 async function atlasRead(path) {
   const manifest = await atlasManifest();
-  const response = await fetch(manifest.base + path);
+  const response = await fetch(manifest.base + path, { cache: "force-cache" });
   if (!response.ok)
     throw Object.assign(Error(path + " " + response.status), { status: response.status });
   return response.json();
@@ -114,7 +114,7 @@ function resolveLineAddress(manifest, parameter) {
   const redirect = manifest.lineRedirects?.[requested];
   if (!redirect?.id) return requested;
   url.searchParams.set(parameter, redirect.id);
-  if (redirect.scope && parameter === "line" && !url.searchParams.has("scope"))
+  if (redirect.scope && !url.searchParams.has("scope"))
     url.searchParams.set("scope", redirect.scope);
   history.replaceState(history.state, "", url);
   return redirect.id;
@@ -221,7 +221,8 @@ const esc = (s) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
 async function readData(path) {
-  const res = await fetch("data/" + path);
+  const mutable = path.startsWith("catalog/") || /(?:^|\/)manifest\.json$/.test(path);
+  const res = await fetch("data/" + path, { cache: mutable ? "no-cache" : "default" });
   if (!res.ok) throw Error(path + " " + res.status);
   return res.json();
 }

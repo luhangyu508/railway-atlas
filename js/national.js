@@ -65,7 +65,7 @@ async function inlineParameters(row,slot) {
       '<p class="detail-foot">'+esc([section.trackName,section.scope].filter(Boolean).join(" · "))+'</p>'+
       fields+(times?'<p>'+times+'</p>':"")+'</details>';
   });
-  slot.innerHTML='<h3>来源区段的技术参数</h3><p class="detail-foot">各组参数按来源划分的区段展示。</p>'+specs.join("")+
+  slot.innerHTML='<h3>区段技术参数</h3>'+specs.join("")+
     '<p class="detail-foot">慧伊创新科技（北京）有限公司 · '+sourceURL(item.url,"China-EMU")+
     ' · '+sourceURL("https://creativecommons.org/licenses/by-nc-sa/3.0/cn/","CC BY-NC-SA 3.0 中国大陆")+'</p>';
 }
@@ -73,7 +73,8 @@ async function loadTrunk(row,slot) {
   datedServices ||= atlasRead("services.json").catch(e=>{datedServices=null;throw e;});
   const [article, serviceData]=await Promise.all([atlasRead("lines/"+encodeURIComponent(row.id)+".json"),datedServices.catch(()=>({services:[]}))]);
   if(!slot.isConnected)return;
-  const evidence=[row.passengerSource,...(article.sources||[]).slice(0,2)].filter(Boolean);
+  const refs = [row.passengerSource, ...(row.passengerSources || []), ...(article.sources || []).slice(0, 2)].filter(Boolean);
+  const evidence = [...new Map(refs.map(ref => [ref.url, ref])).values()];
   const cover=article.cover;
   const photo=cover?.src?'<figure class="trunk-photo"><img alt="'+esc(cover.caption||article.name)+'" src="'+esc(cover.src)+'"><figcaption>'+esc(cover.caption||"")+' · '+esc(cover.author||"")+' · '+sourceURL(cover.url,"原图")+' '+sourceURL(cover.licenseUrl,cover.license||"许可")+'</figcaption></figure>':"";
   const archived=serviceData.services.filter(s=>s.lineIds.includes(row.id)).map(s=>({
@@ -97,7 +98,7 @@ function showDetail(entry,focus=false) {
   if(!entry){
     selected=null;
     detailBox.removeAttribute("data-selected");
-    detailBox.innerHTML='<h2>线路与区段资料</h2><p>选择目录中的条目，查看区段、参数和相关地图。</p>';
+    detailBox.innerHTML='<h2>线路与区段资料</h2><p>请选择一条线路或区段。</p>';
     document.title="全国铁路目录 · 中国铁路图鉴";
     return;
   }
