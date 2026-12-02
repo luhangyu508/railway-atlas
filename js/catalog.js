@@ -50,7 +50,7 @@ async function openCatalog() {
       ...row.aliases, ...(row.searchTerms || []), ...(row.scopeNames || []),
       trafficLabel(row),
       ...row.cities,
-      ...row.stationNames.map(stationLabel), ...(row.stationAliases || [])
+      ...stationSearchTerms(row), ...(row.stationAliases || [])
     ]
       .join(" ")
       .toLocaleLowerCase()

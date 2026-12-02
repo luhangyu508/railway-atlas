@@ -126,9 +126,20 @@ function stationLink(id) {
   return "station.html?id=" + encodeURIComponent(id);
 }
 function stationLabel(name) {
-  return name.endsWith("站") ? name : name + "站";
+  const qualifier = name.indexOf("（");
+  const base = qualifier < 0 ? name : name.slice(0, qualifier);
+  return (base.endsWith("站") || base.endsWith("线路所") ? base : base + "站") +
+    (qualifier < 0 ? "" : name.slice(qualifier));
 }
 
+function qualifiedStationTerms(line, id, name) {
+  const info = line.namesakes?.[id];
+  return info ? [info.city + name, info.city + stationLabel(name), ...info.aliases] : [];
+}
+function stationSearchTerms(line) {
+  return line.stationNames.flatMap((name, i) =>
+    [stationLabel(name), ...qualifiedStationTerms(line, line.stationIds?.[i], name)]);
+}
 function showStationMatches(host, lines, query) {
   const found = new Map();
   if (query) {
@@ -136,7 +147,11 @@ function showStationMatches(host, lines, query) {
       line.stationIds?.forEach((id, i) => {
         const name = line.stationNames[i];
         const label = stationLabel(name);
-        if (query === name.toLowerCase() || query === label.toLowerCase()) found.set(id, label);
+        const terms = [name, label, name.split("（")[0], label.split("（")[0], ...qualifiedStationTerms(line, id, name)];
+        if (terms.some(value => query === value.toLowerCase())) {
+          const city = line.namesakes?.[id]?.city;
+          found.set(id, city ? label + "（" + city + "）" : label);
+        }
       });
     }
   }

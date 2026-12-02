@@ -167,7 +167,7 @@ function labels(map, showRegions = true) {
           name,
           lat,
           lng,
-          "city " + (priority === 1 ? "major" : ""),
+          "city " + (priority === 1 ? "major" : "") + (z >= 6.7 ? " locality" : ""),
           group,
           "<i></i><span>" + name + "</span>"
         );

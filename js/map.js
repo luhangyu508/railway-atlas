@@ -449,12 +449,17 @@ async function drawStations() {
     drawn = new Set(),
     selectedLine = selected ? active : null;
   const validIds = new Set(matches.map((r) => r.id));
-  const selectedStations = selectedLine ? stationRecords.filter((s) => s.lineIds.includes(selectedLine)) : [];
+  const allowedStation = (lineId, stationId) => {
+    const line = routesById.get(lineId);
+    return validIds.has(lineId) && (!line.majorPassengerStationIds || line.majorPassengerStationIds.includes(stationId));
+  };
+  const selectedStations = selectedLine ? stationRecords.filter(s =>
+    s.lineIds.includes(selectedLine) && allowedStation(selectedLine, s.id)) : [];
   const background = map.getZoom() >= 6.7 ? stationRecords.filter((s) => !selectedLine || !s.lineIds.includes(selectedLine)) : [];
   for (const s of [...selectedStations, ...background]) {
     if (
       !s.coordinate ||
-      !s.lineIds.some((id) => validIds.has(id)) ||
+      s.passengerStatus === "notOpen" || !s.lineIds.some(id => allowedStation(id, s.id)) ||
       !viewport.contains([s.coordinate[1], s.coordinate[0]])
     )
       continue;
@@ -471,7 +476,7 @@ async function drawStations() {
       radius: selectedLine && s.lineIds.includes(selectedLine) ? 4.8 : 3.4
     })
       .addTo(stations)
-      .bindTooltip(esc(s.name), { className: "station-label", direction: "top" });
+      .bindTooltip(esc(stationLabel(s.name)), { className: "station-label", direction: "top" });
     marker.bindPopup(
       "<strong>" +
         esc(s.name) +
@@ -537,28 +542,27 @@ function endPins() {
   if (!selected || !active || !q("#rail-on").checked) return;
   const route = routesById.get(active);
   const refs = route.sections.filter(
-    (s) => sectionInScope(route, s) && enabledStates.has(stateFor(s)) && (s.startCoordinate || s.endCoordinate)
+    (s) => sectionInScope(route, s) && enabledStates.has(stateFor(s))
   );
   if (!refs.length) return;
   const first = refs[0],
     last = refs.at(-1);
-  const dirStart = first.direction === "reverse" ? "endCoordinate" : "startCoordinate",
-    dirEnd = last.direction === "reverse" ? "startCoordinate" : "endCoordinate";
-  const titleStart =
-      (first.direction === "reverse" ? first.end : first.start) ||
-      (first === route.sections[0] ? route.start : "可见区段起点"),
-    titleEnd =
-      (last.direction === "reverse" ? last.start : last.end) ||
-      (last === route.sections.at(-1) ? route.end : "可见区段终点");
-  const pins = [[first[dirStart], titleStart], [last[dirEnd], titleEnd]];
+  const pin = (section, side) => [
+    section[side + "Coordinate"], section[side + "MapName"],
+    section[side + "StationId"]
+  ];
+  const pins = [
+    pin(first, first.direction === "reverse" ? "end" : "start"),
+    pin(last, last.direction === "reverse" ? "start" : "end")
+  ];
   const visibleSections = new Map(refs.map(section => [section.id, section]));
   for (const terminalId of route.branchTerminalSections || []) {
     const segment = visibleSections.get(terminalId);
-    if (segment) pins.push(segment.direction === "reverse"
-      ? [segment.startCoordinate, segment.start] : [segment.endCoordinate, segment.end]);
+    if (segment) pins.push(pin(segment, segment.direction === "reverse" ? "start" : "end"));
   }
   const positions = new Set();
-  for (const [c, place] of pins) {
+  for (const [c, place, stationId] of pins) {
+    if (stationId && route.majorPassengerStationIds && !route.majorPassengerStationIds.includes(stationId)) continue;
     if (!c || !place || positions.has(c.join(","))) continue;
     positions.add(c.join(","));
     L.marker([c[1], c[0]], {
@@ -846,7 +850,7 @@ async function start() {
         ...r.aliases, ...(r.searchTerms || []), ...(r.scopeNames || []), ...r.namedScopes.map(s => s.name),
         trafficLabel(r),
         ...r.cities,
-        ...r.stationNames.map(stationLabel),
+        ...stationSearchTerms(r),
         ...(r.junctions || []).map(j => j.name),
         ...(r.stationAliases || []),
         ...r.sections.map((s) => s.name)

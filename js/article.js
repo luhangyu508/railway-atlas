@@ -286,26 +286,39 @@ function gallery(photos) {
     "</div>"
   );
 }
+function passengerStops(r) {
+  const ids = r.majorPassengerStationIds;
+  if (!ids) return r.stationRefs.filter(s => s.passengerStatus !== "notOpen");
+  const byId = new Map(r.stationRefs.map(s => [s.id, s]));
+  return ids.map(id => byId.get(id)).filter(s => s && s.passengerStatus !== "notOpen");
+}
 function stationContent(r) {
   if (!r.stationRefs.length && r.startJunctionId && r.endJunctionId) return note("本档案的两个端点均为线路所。") +
     '<div class="chips">' + [r.startJunctionId, r.endJunctionId].map(id => '<a class="context-link" href="' + junctionLink(id) + '">' + esc(r.junctions?.find(j => j.id === id)?.name || id) + '</a>').join('') + '</div>';
   if (!r.stationRefs.length) return note("已核实车站待补充。");
   const roster = r.extensions?.stationRoster || {};
   const stationRow = (s) => {
-    const details = [roster.notes?.[s.name], r.stations.find((item) => item.name === s.name)?.text].filter(Boolean);
+    const details = [s.passengerStatus === "notOpen" ? "暂未开放客运。" : null, roster.notes?.[s.name], r.stations.find((item) => item.name === s.name)?.text].filter(Boolean);
     return '<li><a href="' + stationLink(s.id) + '">' + esc(s.name) + '</a> ' +
       '<a class="station-diagram-link" href="' + stationLink(s.id) + '#station-plans" aria-label="' +
-      esc(s.name) + '站配线图">配线图</a>' +
+      esc(stationLabel(s.name)) + '配线图">配线图</a>' +
       [...new Set(details)].map((detail) => '<p>' + esc(detail) + '</p>').join('') + '</li>';
   };
   const stationList = stops => '<ol class="station-sequence">' + stops.map(stationRow).join('') + '</ol>';
+  const connections = (roster.connections || []).map((s) =>
+    '<p>' + (s.stationId ? '<a href="' + stationLink(s.stationId) + '">' + esc(s.name) + '</a>' : esc(s.name)) +
+    ' · ' + esc(s.note) + '</p>').join('');
+  const major = r.extensions?.majorPassengerStations;
+  if (major) {
+    const stops = passengerStops(r);
+    return (stops.length ? stationList(stops) : note("本线暂无已核实的主要客运站。")) +
+      (connections ? '<h3>枢纽或联络线接入站</h3>' + connections : '') +
+      '<details class="section-row"><summary>站表口径与出处</summary>' + note(major.scope) + sources(major.sources) + '</details>';
+  }
   const lookup = new Map(r.stationRefs.map(s => [s.id,s]));
   const sequence = roster.groups?.length
     ? roster.groups.map(group => '<h3>' + esc(group.name) + '</h3>' + stationList(group.stationIds.map(id => lookup.get(id)))).join('')
     : stationList(r.stationRefs);
-  const connections = (roster.connections || []).map((s) =>
-    '<p>' + (s.stationId ? '<a href="' + stationLink(s.stationId) + '">' + esc(s.name) + '</a>' : esc(s.name)) +
-    ' · ' + esc(s.note) + '</p>').join('');
   return '<p class="station-count">已收录 ' + r.stationRefs.length + ' 座车站</p>' +
     (roster.scope ? note(roster.scope) : '') +
     sequence +
@@ -325,8 +338,8 @@ async function drawArticleMap(r) {
     captions = [];
   const gaps = r.sections.filter((section) => !section.bbox && section.statusCode === 'operating');
   if (gaps.length) captions.push('下列运营区段的轨迹待核实：' + gaps.map((section) => section.name).join('、') + '。');
-  const plottedStations = r.stationRefs.filter((s) => s.coordinate);
-  const plottedNames = new Set(plottedStations.map((s) => s.name));
+  const plottedStations = passengerStops(r).filter(s => s.coordinate);
+  const plottedNames = new Set(r.stationRefs.map(s => s.name));
   for (const node of r.junctions || []) {
     if (!node.coordinate) continue;
     const [lon, lat] = node.coordinate;
@@ -355,10 +368,10 @@ async function drawArticleMap(r) {
       .bindTooltip(esc(s.name) + " · " + esc(s.historical ? "历史线位" : statusName(s.statusCode)))
       .addTo(lines);
     for (const [k, name] of [
-      ["startCoordinate", s.start],
-      ["endCoordinate", s.end]
+      ["startCoordinate", s.startMapName],
+      ["endCoordinate", s.endMapName]
     ]) {
-      const c = s[k] || f.properties[k];
+      const c = s[k];
       if (!c || !name || plottedNames.has(name)) continue;
       L.circleMarker([c[1], c[0]], {
         color: "#fff",
@@ -377,7 +390,7 @@ async function drawArticleMap(r) {
     const [lon, lat] = station.coordinate;
     L.circleMarker([lat, lon], {className: 'atlas-station-dot', radius: 4.5, color: '#244c42', weight: 1.5, fillColor: '#fff', fillOpacity: 1})
       .addTo(lines)
-      .bindTooltip(esc(station.name), {direction: 'top'})
+      .bindTooltip(esc(stationLabel(station.name)), {direction: 'top'})
       .bindPopup('<a href="' + stationLink(station.id) + '">' + esc(station.name) + ' · 查看车站档案</a>');
   }
   if (plottedStations.length) captions.unshift('图中标出 ' + plottedStations.length + ' 座有坐标的沿线车站。');
@@ -484,7 +497,7 @@ async function article() {
           ["资料状态", r.extensions?.verification && r.quality === "已核实" && r.extensions.verification.remaining.length ? "主要字段已核实，细项见下方核验记录" : qualityLabels[r.quality] || r.quality],
           ["更新时间", r.updatedAt]
         ]) +
-        (r.stationRefs.length ? '<p><a class="context-link" href="#stations">查看沿线 ' + r.stationRefs.length + ' 座车站</a></p>' : '') +
+        (passengerStops(r).length ? '<p><a class="context-link" href="#stations">查看沿线 ' + passengerStops(r).length + ' 座' + (r.majorPassengerStationIds ? '主要客运站' : '车站') + '</a></p>' : '') +
         (r.notes ? note(r.notes) : "") + verificationHistory(r.extensions?.verification) +
         management(r) + '<div id="line-checklist"></div>' +
         (r.extensions?.operatingRoutes?.length ? "<h3>组成线路</h3>" + r.extensions.operatingRoutes.map(branch => {
@@ -543,7 +556,7 @@ async function article() {
         esc(r.parameterRef ? parameterLink(r.parameterRef) : "line-parameters.html?q=" + encodeURIComponent(r.name)) +
         '">查阅本站区段参数表</a></p>'
     ],
-    ["stations", "沿线车站", stationList + routePointTable(r.extensions?.routePoints)],
+    ["stations", r.majorPassengerStationIds ? "主要客运站" : "沿线车站", stationList + (r.majorPassengerStationIds ? "" : routePointTable(r.extensions?.routePoints))],
     ["connections", "线路交会", relationContent(r) +
       (r.connectorHubs?.length ? '<h3>所属枢纽</h3>' + r.connectorHubs.map(h =>
         '<p><a class="context-link" href="hubs.html?hub=' + encodeURIComponent(h.id) + '">' + esc(h.name) + '</a></p>').join('') : '') +

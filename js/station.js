@@ -8,7 +8,7 @@ async function station() {
       '<h1>未找到车站档案</h1><a class="context-link" href="catalog.html">浏览线路图鉴</a>';
     return;
   }
-  document.title = stop.name + "站 · 中国铁路图鉴";
+  document.title = stationLabel(stop.name) + " · 中国铁路图鉴";
   const lines = rows.filter((r) => stop.lineIds.includes(r.id));
   const hubs = network.hubs.filter((h) => h.stationIds.includes(stop.id));
   const card = (href, label, detail = "") =>
@@ -30,8 +30,8 @@ async function station() {
     '<div class="breadcrumbs"><a href="./">地图探索</a> / <a href="catalog.html">线路图鉴</a> / 车站档案</div><div class="station-heading">' +
     icon("station", 30) +
     "<h1>" +
-    esc(stop.name) +
-    '站</h1></div><p class="about-intro">' +
+    esc(stationLabel(stop.name)) +
+    '</h1></div><p class="about-intro">' +
     esc(stop.city || "城市待补充") +
     " · 本库关联 " +
     lines.length +
@@ -57,7 +57,7 @@ async function station() {
             .filter((s) => s.id !== stop.id && h.stationIds.includes(s.id))
             .map(
               (s) =>
-                '<a class="context-link" href="' + stationLink(s.id) + '">' + esc(s.name) + "站</a>"
+                '<a class="context-link" href="' + stationLink(s.id) + '">' + esc(stationLabel(s.name)) + "</a>"
             )
             .join("") +
           "</div>" +
@@ -73,11 +73,13 @@ async function station() {
     '">从本站探索铁路旅行</a></section>';
   if (location.hash === "#station-plans") q("#station-plans").scrollIntoView();
   const verified = await showStationPlans(stop);
-  const point = verified?.coordinate || pos;
+  const point = pos || verified?.coordinate;
+  const sourceMatches = verified?.coordinate && point &&
+    point.every((value, i) => Math.abs(value - verified.coordinate[i]) < 0.0002);
   q("#station-position").innerHTML = point
     ? '<div class="station-map" id="station-map"></div><p class="subtle-note">WGS84 · ' +
       point.map(v => Number(v).toFixed(5)).join(", ") +
-      (verified ? ' · ' + sourceLink({title:"站位来源",url:verified.url}) : '') + '</p>'
+      (sourceMatches ? ' · ' + sourceLink({title:"站位来源",url:verified.url}) : '') + '</p>'
     : '<p>车站坐标待补充。</p>';
   if (point) {
     const map = newMap("station-map").setView([point[1], point[0]], 7);
@@ -91,7 +93,7 @@ async function station() {
       fillOpacity: 1
     })
       .addTo(map)
-      .bindTooltip(esc(stop.name) + "站", { permanent: true, direction: "top" });
+      .bindTooltip(esc(stationLabel(stop.name)), { permanent: true, direction: "top" });
     L.control.zoom({ position: "topright", zoomInTitle: "放大", zoomOutTitle: "缩小" }).addTo(map);
     map.scrollWheelZoom.disable();
   }

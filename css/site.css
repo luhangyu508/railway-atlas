@@ -780,6 +780,7 @@ input[type="checkbox"] {
     -1px 1px #fffff8,
     0 0 5px white;
 }
+.geo-label.locality i { display: none; }
 .geo-label.major span {
   font-size: 12px;
   font-weight: 650;
