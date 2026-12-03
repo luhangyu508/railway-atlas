@@ -41,54 +41,33 @@ atlasManifest()
   })
   .catch(() => (q("#progress").textContent = "无法读取当前统计，请刷新重试。"));
 
-(async function showParameterCoverage() {
-  const box = q("#parameter-coverage");
-  const jobs = [
-    ["timetables/observations.json", "explore.html?tab=services",
-      (x) => fmt(x.records.length) + " 条带日期的车组记录 · " + fmt(new Set(x.records.map((r) => r.train)).size) + " 个车次"],
-    ["timetables/manifest.json","explore.html?tab=services",
-      (m)=>fmt(m.trips)+" 趟车次 · "+m.releaseDate+" 版时刻表"],
-    [
-      "line-parameters/index.json",
-      "line-parameters.html",
-      (x) => fmt(x.summary.available) + " 条线路参数资料"
-    ],
-    [
-      "model-parameters/index.json",
-      "explore.html?tab=models",
-      (x) => fmt(x.items.filter((m) => m.parameterCount > 0).length) + " 个车型参数页"
-    ],
-    [
-      "fleet-lookup/index.json",
-      "explore.html?tab=allocations",
-      (x) => fmt(x.records.length) + " 条配属查询记录"
-    ]
+readData("coverage.json").then(c => {
+  const groups = [
+    ["#parameter-coverage", [
+      ["explore.html?tab=services", fmt(c.observations) + " 条带日期的车组记录 · " + fmt(c.observedTrains) + " 个车次"],
+      ["explore.html?tab=services", fmt(c.trips) + " 趟车次 · " + c.timetableDate + " 版时刻表"],
+      ["line-parameters.html", fmt(c.lineParameters) + " 条线路参数资料"],
+      ["explore.html?tab=models", fmt(c.modelParameters) + " 个车型参数页"],
+      ["explore.html?tab=allocations", fmt(c.allocations) + " 条配属查询记录"]
+    ]],
+    ["#nation-coverage", [
+      ["national.html?view=trunks", "主要客运干线 " + fmt(c.trunks)],
+      ["national.html?view=roster", "局集团分组 " + fmt(c.bureaus)],
+      ["national.html?view=roster", "清单原项 " + fmt(c.rosterEntries)],
+      ["national.html?view=facts", "公开线路资料 " + fmt(c.facts)]
+    ]]
   ];
-  const results = await Promise.allSettled(
-    jobs.map(async ([file, href, text]) => {
-      const data = await readData(file);
-      return '<a href="' + href + '">' + esc(text(data)) + "</a>";
-    })
-  );
-  box.innerHTML = results
-    .filter((r) => r.status === "fulfilled")
-    .map((r) => r.value)
-    .join("");
-})();
-
-Promise.all([readData("bureau-roster.json"),readData("national-facts.json"),readData("catalog/passenger-trunks.json")]).then(([roster,facts,trunks])=>{
-  const box=q("#nation-coverage");
-  const counts=[
-    ["主要客运干线",trunks.lines.length,"trunks"],["局集团分组",roster.bureaus.length,"roster"],["清单原项",roster.items.length,"roster"],
-    ["公开线路资料",facts.lines.length,"facts"]
-  ];
-  box.innerHTML=counts.map(([label,count,view])=>'<a href="national.html?view='+view+'">'+label+' '+fmt(count)+'</a>').join("");
-}).catch(()=>{q("#nation-coverage").textContent="全国目录统计暂时无法读取。";});
-
-readData("catalog/passenger-network.json").then(data=>{
-  q("#network-count").textContent="客运线路清单共 "+fmt(data.stats.entries)+" 项，分属 "+fmt(data.stats.groups)+" 个原始分组。其中 "+
-    fmt(data.stats.atlasLines)+" 条独立线路已关联地图百科。";
-}).catch(()=>{q("#network-count").textContent="本批清单统计暂时无法读取。";});
+  for (const [selector, links] of groups) {
+    q(selector).innerHTML = links.map(([href, label]) =>
+      '<a href="' + href + '">' + esc(label) + '</a>').join("");
+  }
+  q("#network-count").textContent = "客运线路清单共 " + fmt(c.network.entries) + " 项，分属 " +
+    fmt(c.network.groups) + " 个原始分组。其中 " + fmt(c.network.atlasLines) + " 条独立线路已关联地图百科。";
+}).catch(() => {
+  for (const id of ["#parameter-coverage", "#nation-coverage", "#network-count"]) {
+    q(id).textContent = "统计资料暂时无法读取，请刷新重试。";
+  }
+});
 
 atlasManifest().then(async (manifest) => {
   if (!manifest.verification) return;

@@ -19,6 +19,61 @@ function matchesTrainNumber(number, {prefix, digits}) {
   });
 }
 
+function applicableRanges(db, row, meta, changes) {
+  const ranges = db.calendars[row[4]];
+  if (meta.numberingFrom) {
+    if (!/^[NVZ]\d+$/.test(row[1])) return ranges;
+    return ranges.filter(([, last]) => last >= meta.numberingFrom)
+      .map(([first, last]) => [first > meta.numberingFrom ? first : meta.numberingFrom, last]);
+  }
+  if (meta.releaseDate >= changes.effective || !/^[KTZ]?\d+$/.test(row[1])) return ranges;
+  // The old feed already includes a few future Z runs; honour their own dated source
+  // when the new number and both endpoints agree with the reform table.
+  if (/^Z/.test(row[1]) && ranges.every(([first]) => first >= changes.effective) &&
+      changes.records.some(([, start, end, current]) => current === row[1] &&
+        start === db.stations[row[2]] && end === db.stations[row[3]])) return ranges;
+  const cutoff = new Date(changes.effective + "T00:00:00Z");
+  cutoff.setUTCDate(cutoff.getUTCDate() - 1);
+  const last = cutoff.toISOString().slice(0, 10);
+  return ranges.filter(([first]) => first <= last).map(([first, end]) => [first, end < last ? end : last]);
+}
+
+function renderNumberChanges(box, data, filters, queryLink, queryUrl, params, latest) {
+  if (filters.date && filters.date < data.effective) return;
+  const matches = data.records.filter(([old, from, to, current]) =>
+    filters.prefix === "station" ? [from, to].some(n => n.includes(filters.term)) :
+      [old, current].some(n => matchesTrainNumber(n, filters)));
+  const relevant = matches.filter(([old, , , current]) => [old, current].includes(filters.term));
+  const rows = relevant.length ? relevant : matches;
+  if (!rows.length) return;
+  const panel = document.createElement("section");
+  panel.className = "exp-record parameter-library";
+  panel.id = "number-changes";
+  const searched = Boolean(filters.prefix || filters.term);
+  const size = 12;
+  const pages = Math.ceil(rows.length / size);
+  const page = Math.min(pages, Math.max(1, parseInt(params.get("renumberPage"), 10) || 1));
+  const result = rows.slice((page - 1) * size, page * size).map(([old, start, end, current]) =>
+    '<tr><td>' + queryLink({q: old, numberMode: "exact", edition: latest.previous?.version, date: null, trip: null, timetablePage: null, renumberPage: null}, old) +
+      '</td><th scope="row">' + queryLink({q: current, numberMode: "exact", edition: latest.version, trip: null, timetablePage: null, renumberPage: null}, current) + '</th><td>' + esc(start) + '</td><td>' + esc(end) + '</td></tr>'
+  ).join("");
+  const paging = pages > 1 ? '<div class="exp-actions" data-pages>第 ' + page + ' / ' + pages + ' 页　' +
+    (page > 1 ? queryLink({renumberPage: page - 1}, "上一页") : "") +
+    (page < pages ? queryLink({renumberPage: page + 1}, "下一页") : "") + '</div>' : "";
+  const table = '<div class="fleet-scroll"><table class="fleet-table" aria-label="新旧车次对照"><thead><tr>' +
+    '<th>原车次</th><th>新车次</th><th>始发站</th><th>终到站</th></tr></thead><tbody>' + result + '</tbody></table></div>' + paging;
+  panel.innerHTML = '<h3>新旧车次对照</h3><p class="spec-scope">' + esc(data.effective) +
+    ' 起始发的普速列车执行本次改号。对照表提供车次和起终点，具体开行日与停站时刻须另查。' +
+    '<a class="inline" href="' + esc(data.source) + '">铁路 12306 对照表</a></p>' +
+    (searched ? '<p>匹配 ' + fmt(rows.length) + ' 条变更。</p>' + table :
+      '<details' + (params.has("renumberPage") ? ' open' : '') + '><summary>浏览全部 ' + fmt(rows.length) + ' 条变更</summary>' + table + '</details>');
+  if (searched) box.before(panel); else box.after(panel);
+  const pager = panel.querySelector("[data-pages]");
+  if (pager) addPageJump(pager, page, pages, (target) => {
+    if (target !== page) location.assign(queryUrl({renumberPage: target}));
+  });
+}
+
 async function loadTrainTimetable(host, filters) {
   host.innerHTML = '<section class="exp-record parameter-library"><h3>列车停站时刻</h3><p role="status">正在读取时刻表…</p></section>';
   const box = host.firstElementChild;
@@ -50,11 +105,19 @@ async function loadTrainTimetable(host, filters) {
     return ranges.map(([start, end]) => start === end ? start : start + " 至 " + end).join("、");
   }
   try {
-    const meta = await timetableData("timetables/manifest.json");
+    const latest = await timetableData("timetables/manifest.json");
+    // Old unversioned trip links refer to the edition they were initially published in.
+    const edition = params.get("edition");
+    const usePrevious = latest.previous && (filters.date ? filters.date < latest.numberingFrom :
+      edition === latest.previous.version || (!edition && selected));
+    const meta = usePrevious ? latest.previous : latest;
     const base = "timetables/" + encodeURIComponent(meta.version) + "/";
-    const db = await timetableData(base + "index.json");
+    const [db, changes] = await Promise.all([
+      timetableData(base + "index.json"), timetableData("timetables/number-changes.json")
+    ]);
     if (box.parentElement !== host) return;
-    const includesDay = (key) => !filters.date || db.calendars[key].some(
+    if (!selected) renderNumberChanges(box, changes, filters, queryLink, queryUrl, params, latest);
+    const includesDay = (r) => !filters.date || applicableRanges(db, r, meta, changes).some(
       ([start, end]) => start <= filters.date && filters.date <= end
     );
     const attribution = '<details class="exp-sources"><summary>来源、日期与覆盖范围</summary><p class="spec-credit">' +
@@ -65,21 +128,22 @@ async function loadTrainTimetable(host, filters) {
       '。本站整理站序与时刻。' +
       '<a rel="noopener noreferrer" href="' + esc(meta.source) + '">原始发行版</a> · ' +
       '<a rel="license noopener noreferrer" href="' + esc(meta.licenseUrl) + '">' + esc(meta.license) + '</a></p></details>';
-    const renumbering=meta.releaseDate==="2026-11-20" && (!filters.date || filters.date>="2026-11-25") ?
-      '<p class="spec-scope">11 月 25 日零时起始发的普速客车启用新车次。本快照采用变更前的数据，其中部分日期跨越调整日，N、V 字头尚待补录。<a class="inline" href="https://www.12306.cn/mormhweb/zxdt/202611/t20261105_46591.html">查看铁路 12306 公告</a></p>':"";
+    const switchEdition = latest.previous && !filters.date ? ' ' +
+      queryLink({edition: usePrevious ? latest.version : latest.previous.version, trip: null, timetablePage: null, renumberPage: null},
+        usePrevious ? "查调整后时刻" : "查调整前时刻") : "";
     const header = '<h3>列车停站时刻</h3><p class="spec-scope">快照发布于 ' + esc(meta.releaseDate) +
-      '，覆盖发车日期 ' + esc(meta.from) + ' 至 ' + esc(meta.to) + '。时间为北京时间。</p>'+renumbering;
+      '，覆盖发车日期 ' + esc(meta.from) + ' 至 ' + esc(meta.to) + '。时间为北京时间。' + switchEdition + '</p>';
     const byStation = filters.prefix === "station";
     const matchesTerm = (r) => byStation
       ? [db.stations[r[2]], db.stations[r[3]]].some((station) => station.toUpperCase().includes(term))
       : matchesTrainNumber(r[1], filters);
-    let matches = db.rows.filter((r) => matchesTerm(r) && includesDay(r[4]));
+    let matches = db.rows.filter((r) => matchesTerm(r) && includesDay(r));
     const exact = byStation || !filters.prefix ? [] : matches.filter((r) => r[1].toUpperCase() === term);
-    if (exact.length) matches = exact;
+    if (exact.length || params.get("numberMode") === "exact") matches = exact;
     matchingTimetableNumbers = new Set(matches.map((row) => row[1]));
     const detail = selected ? matches.find((r) => r[0] === selected) : matches.length === 1 ? matches[0] : null;
     if (detail) {
-      const [id, number, start, end, calendarId, shard] = detail;
+      const [id, number, start, end, , shard] = detail;
       observedTrain = number;
       const trips = await timetableData(base + "trips-" + shard + ".json");
       if (box.parentElement !== host) return;
@@ -91,30 +155,33 @@ async function loadTrainTimetable(host, filters) {
           esc(travel.toString()) + '">' + esc(name) + '</a></th><td>' + (i ? clock(arrival) : '始发') +
           '</td><td>' + (i + 1 < stops.length ? clock(departure) : '终到') + '</td></tr>';
       }).join("");
-      const range = stamp(db.calendars[calendarId]);
+      const range = stamp(applicableRanges(db, detail, meta, changes)) || "此快照没有可核实的开行日期";
       const duration = stops[stops.length - 1][1] - stops[0][2];
+      const official = changes.records.find(row => row[meta.numberingFrom ? 3 : 0] === number);
+      const scope = official && (official[1] !== db.stations[start] || official[2] !== db.stations[end])
+        ? '<p class="spec-scope">本版时刻表收录的起终站与改号公告所列区间有差异。下表按时刻表原始站序展示。</p>' : "";
       document.title = number + " 停站时刻 · 中国铁路图鉴";
       box.innerHTML = header + '<h4>' + esc(number) + '　' + esc(db.stations[start]) + ' → ' + esc(db.stations[end]) +
         '</h4><p class="spec-scope">' + stops.length + ' 站 · 全程 ' + Math.floor(duration / 60) + ' 小时 ' +
-        duration % 60 + ' 分钟' + (filters.date ? ' · 发车日 ' + esc(filters.date) : '') + '</p>' +
+        duration % 60 + ' 分钟' + (filters.date ? ' · 发车日 ' + esc(filters.date) : '') + '</p>' + scope +
         '<details class="fleet-row"><summary>查看本车开行日历</summary><p>' + esc(range) + '</p></details>' +
         '<div class="fleet-scroll"><table class="fleet-table" aria-label="有序停站及到发时刻"><thead><tr>' +
         '<th>站序</th><th>车站</th><th>到达</th><th>出发</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<div class="exp-actions">' + queryLink({q: null, trip: null, timetablePage: null}, "返回车次目录") +
-        queryLink({trip: id, timetablePage: null}, "本车时刻表独立链接") + '</div>' + attribution;
+        '<div class="exp-actions">' + queryLink({q: null, numberMode: null, trip: null, timetablePage: null}, "返回车次目录") +
+        queryLink({trip: id, edition: meta.version, timetablePage: null}, "本车时刻表独立链接") + '</div>' + attribution;
       return;
     }
     if (selected || !matches.length) {
       const message = selected ? '该车次不在所选条件内。' : '此版时刻表中没有符合条件的记录。';
       box.innerHTML = header + '<p role="status">' + message + '</p><div class="exp-actions">' +
-        queryLink({trip: null, q: null, date: null, timetablePage: null}, "查看全部车次") + '</div>' + attribution;
+        queryLink({trip: null, q: null, numberMode: null, date: null, timetablePage: null}, "查看全部车次") + '</div>' + attribution;
       return;
     }
     const size = 12;
     const pages = Math.ceil(matches.length / size);
     const page = Math.min(pages, Math.max(1, parseInt(params.get("timetablePage"), 10) || 1));
     const tableRows = matches.slice((page - 1) * size, page * size).map(([id, number, start, end]) =>
-      '<tr><th scope="row">' + queryLink({trip: id}, number) + '</th><td>' +
+      '<tr><th scope="row">' + queryLink({trip: id, edition: meta.version}, number) + '</th><td>' +
       esc(db.stations[start]) + '</td><td>' + esc(db.stations[end]) + '</td></tr>'
     ).join("");
     box.innerHTML = header + '<p role="status">查到 ' + fmt(matches.length) + ' 条车次，点选车次号查看各站时刻。</p>' +
@@ -149,17 +216,21 @@ async function showTrainObservations(host, filters, queryLink) {
     if (!host.isConnected) return;
     const all = data.records;
     const numbers = [...new Set(all.map((r) => r.train))].sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+    const routeNumbers = data.paths?.records || [];
+    const aliasRoute = routeNumbers.find(path => path.train !== filters.term &&
+      path.displayNumber.split("/").includes(filters.term) && (!filters.date || path.dates.includes(filters.date)));
     const hasExact = filters.train || (filters.prefix && filters.prefix !== "station" && numbers.includes(filters.term));
     const matches = all.filter((r) => {
       if (filters.date && !r.observedAt.startsWith(filters.date + " ")) return false;
       if (filters.train) return r.train === filters.train;
       if (filters.selectedTrip) return false;
       if (hasExact) return r.train === filters.term;
+      if (aliasRoute && r.train === aliasRoute.train) return aliasRoute.dates.includes(r.observedAt.slice(0, 10));
       return filters.prefix === "station" ? filters.matchingTimetableNumbers.has(r.train) : matchesTrainNumber(r.train, filters);
     });
     const open = (r, label) => queryLink({q: r.train, date: r.observedAt.slice(0, 10), trip: null, timetablePage: null}, label);
-    const visibleTrain = filters.train || (hasExact && filters.term);
-    const paths = (data.paths?.records || []).filter((path) => path.train === visibleTrain &&
+    const visibleTrain = filters.train || (hasExact && filters.term) || aliasRoute?.train;
+    const paths = routeNumbers.filter((path) => path.train === visibleTrain &&
       (!filters.date || path.dates.includes(filters.date)));
     const connections = paths.map((path) => {
       const stops = path.stations.map((s) => '<a class="inline" href="' + stationLink(s.id) + '">' + esc(s.name) + '</a>');

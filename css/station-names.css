@@ -1,0 +1,11 @@
+#ticket-names {max-width: 64rem}
+.name-search {display: block; max-width: 32rem; color: var(--muted); font-weight: 600}
+.name-search input {display: block; width: 100%; margin-top: .35rem; padding: .7rem; font: inherit; color: var(--deep); background: white; border: 1px solid #bdcec1; border-radius: .4rem}
+.ticket-table {width:100%; border-collapse: collapse; text-align:left; background:white}
+.ticket-table td, .ticket-table th {padding: .6rem .9rem; border-bottom: 1px solid var(--line)}
+.ticket-table th {color: var(--muted)}
+#ticket-pages {flex-wrap: wrap}
+#ticket-page {width: 4rem; padding: .45rem}
+#ticket-names [hidden] {display: none}
+#archive-candidates {margin: 1rem 0}
+#archive-candidates a {margin: .4rem .6rem .4rem 0; display:inline-block}

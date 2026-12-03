@@ -29,6 +29,8 @@ async function openCatalog() {
           "</option>"
       )
       .join("");
+  const connectorScope = q("#connector-scope");
+  connectorScope.value = params.get("role") || "";
   const states = q("#state");
   states.innerHTML =
     '<option value="">全部状态</option>' +
@@ -61,12 +63,18 @@ async function openCatalog() {
     const term = q("#catalog-search").value.trim().toLocaleLowerCase();
     q("#catalog-national").href = "national.html" + (term ? "?q=" + encodeURIComponent(term) : "");
     q("#catalog-track").href = "tracks.html" + (term ? "?q=" + encodeURIComponent(term) : "");
+    q("#catalog-ticket").href = "station-names.html" + (term ? "?q=" + encodeURIComponent(term) : "");
+    const connectorLink = q("#catalog-connectors");
+    if (connectorLink) connectorLink.href = "connector-review.html" + (term ? "?q=" + encodeURIComponent(term) : "");
     q("#catalog-reference").href = "line-parameters.html?q=" + encodeURIComponent(term);
     const history = q("#history-only").checked;
     const matches = (term ? indexed : mainlinesFirst).filter(
       ({ row, text }) =>
         (!select.value || row.type === select.value) &&
         (!states.value || states.value === row.statusCode) &&
+        (!connectorScope.value || row.role === "connector") &&
+        (connectorScope.value !== "highspeed-connector" || row.connectedTypes?.includes("highspeed")) &&
+        (connectorScope.value !== "intercity-connector" || row.connectedTypes?.includes("intercity")) &&
         (!history || row.historical) &&
         text.includes(term)
     );
@@ -121,6 +129,7 @@ async function openCatalog() {
     if (term) query.set("q", term);
     if (select.value) query.set("type", select.value);
     if (states.value) query.set("state", states.value);
+    if (connectorScope.value) query.set("role", connectorScope.value);
     if (history) query.set("history", "1");
     if (page > 1) query.set("page", page);
     window.history.replaceState(null, "", location.pathname + (query.size ? "?" + query : "") + location.hash);

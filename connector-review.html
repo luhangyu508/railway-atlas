@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>联络线收录线索 · 中国铁路图鉴</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css?v=d1eacaca986d6ffe"><link rel="stylesheet" href="css/encyclopedia.css?v=50c6bc4035d99b72"><link rel="stylesheet" href="css/connector-review.css?v=df78f46fc194b1ca">
+</head>
+<body>
+<header></header>
+<main class="directory" id="connector-review">
+  <div class="breadcrumbs"><a href="catalog.html">线路图鉴</a><span>/</span>联络线收录线索</div>
+  <h1>联络线收录线索</h1>
+  <p class="directory-intro">从名称、别名和地区查线路档案、技术参数及开放轨道。正式线路按档案编号单独计数。</p>
+  <form id="review-filters" class="catalog-options">
+    <label>名称或地区 <input id="review-query" type="search" placeholder="如 黄东、上饶、山东" autocomplete="off"></label>
+    <label>资料范围
+      <select id="review-scope">
+        <option value="">全部名称</option><option value="highspeed">已核实接入高速铁路</option><option value="archived">已有关联档案</option>
+        <option value="pending">待核实归属</option><option value="cross">参数与开放轨道同名待核</option>
+      </select>
+    </label>
+    <button type="reset" class="text-action">清除筛选</button>
+  </form>
+  <p role="status" id="review-status">正在读取收录线索…</p>
+  <ul id="review-matches" class="review-rows" aria-label="匹配的联络线名称"></ul>
+  <form class="pager" id="review-pager" hidden>
+    <button id="review-prev" type="button">上一页</button><span id="review-position"></span><button id="review-next" type="button">下一页</button>
+    <label>页码 <input type="number" id="review-page" required min="1" step="1" inputmode="numeric"></label><button>跳转</button>
+  </form>
+</main>
+<script src="js/ui.js?v=fe324a1fc621c335"></script><script src="js/connector-review.js?v=afdeec09061ea48c"></script>
+</body>
+</html>

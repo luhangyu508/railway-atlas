@@ -14,13 +14,11 @@ const icons = {
     '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
   pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0z"/><circle cx="12" cy="10" r="2"/>',
   ruler: '<path d="m3 16 13-13 5 5L8 21zm5-5 2 2m2-6 2 2"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/>',
   route:
     '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a4 4 0 0 0 0-8h-2a2 2 0 0 1 0-4h6"/>',
-  grid: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
   fold: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/>',
   station: '<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5z"/>'
@@ -93,21 +91,9 @@ function atlasManifest() {
   }));
 }
 let manifestRequest, indexRequest;
-const failedReleaseUrls = new Set();
 async function atlasRead(path) {
   const manifest = await atlasManifest();
-  const url = manifest.base + path;
-  try {
-    const response = await fetch(url, { cache: failedReleaseUrls.has(url) ? "reload" : "force-cache" });
-    if (!response.ok)
-      throw Object.assign(Error(path + " " + response.status), { status: response.status });
-    const data = await response.json();
-    failedReleaseUrls.delete(url);
-    return data;
-  } catch (error) {
-    failedReleaseUrls.add(url);
-    throw error;
-  }
+  return fetchJson(manifest.base + path, true);
 }
 function atlasIndex() {
   return (indexRequest ||= atlasRead("index.json").catch(error => {
@@ -149,7 +135,10 @@ function stationLabel(name) {
 
 function qualifiedStationTerms(line, id, name) {
   const info = line.namesakes?.[id];
-  return info ? [info.city + name, info.city + stationLabel(name), ...info.aliases] : [];
+  const aliases = line.aliasesByStation?.[id] || info?.aliases || [];
+  const terms = aliases.flatMap(alias => [alias, stationLabel(alias)]);
+  if (info?.city) terms.push(info.city + name, info.city + stationLabel(name));
+  return terms;
 }
 function stationSearchTerms(line) {
   return line.stationNames.flatMap((name, i) =>
@@ -235,9 +224,23 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
-async function readData(path) {
-  const entry = !path.includes("/") || path.startsWith("catalog/") || /\/(?:index|manifest|observations)\.json$/.test(path);
-  const res = await fetch("data/" + path, { cache: entry ? "no-cache" : "default" });
-  if (!res.ok) throw Error(path + " " + res.status);
-  return res.json();
+const failedSnapshots = new Set();
+async function fetchJson(url, immutable) {
+  const cache = immutable ? (failedSnapshots.has(url) ? "reload" : "force-cache") : "no-cache";
+  try {
+    const response = await fetch(url, { cache });
+    if (!response.ok)
+      throw Object.assign(Error(url + " " + response.status), { status: response.status });
+    const value = await response.json();
+    failedSnapshots.delete(url);
+    return value;
+  } catch (error) {
+    if (immutable) failedSnapshots.add(url);
+    throw error;
+  }
+}
+function readData(path) {
+  const immutable = /^(?:station-plans|line-parameters)\/[0-9a-f]{16}\//.test(path) ||
+    /^timetables\/gtfs-[0-9a-z-]+\//.test(path);
+  return fetchJson("data/" + path, immutable);
 }

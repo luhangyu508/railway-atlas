@@ -261,6 +261,9 @@ function addPageJump(pager, page, pages, goToPage) {
         }
         query.delete("trip");
         query.delete("timetablePage");
+        query.delete("renumberPage");
+        query.delete("numberMode");
+        query.delete("edition");
         history.replaceState(history.state, "", address);
       }
       const match = records.services.filter((s) => {
@@ -517,9 +520,8 @@ function addPageJump(pager, page, pages, goToPage) {
   }
   function travelCard(r, byStation) {
     const stations = byStation.get(r.id) || [];
-    const listed = (r.stationNames || [])
-      .map((name) => stations.find((s) => s.name === name))
-      .filter(Boolean);
+    const stationById = new Map(stations.map(s => [s.id, s]));
+    const listed = (r.stationIds || []).map(id => stationById.get(id)).filter(Boolean);
     const displayed = [...new Set([...listed, ...stations])];
     const stops = displayed
       .map((s) => {
@@ -567,8 +569,11 @@ function addPageJump(pager, page, pages, goToPage) {
   async function showTravel() {
     network = await atlasRead("network.json");
     const kind = params.get("city") || params.get("kind") === "city" ? "city" : "station";
+    const requestedId = kind === "station" ? params.get("stationId") : null;
+    const stationId = network.stationRedirects?.[requestedId] || requestedId;
+    const pinnedStation = stationId && network.stations.find(s => s.id === stationId);
     const place = (
-      params.get("station") ||
+      pinnedStation?.name || params.get("station") ||
       params.get("city") ||
       (params.has("place") ? params.get("place") : selectedLine ? "" : "北京南")
     ).trim();
@@ -611,14 +616,22 @@ function addPageJump(pager, page, pages, goToPage) {
         if (!byStation.has(id)) byStation.set(id, []);
         byStation.get(id).push(s);
       }
-    const selectedStations = network.stations.filter(
-      (s) => s.name === place || s.aliases?.includes(place)
-    );
+    const selectedStations = stationId ? (pinnedStation ? [pinnedStation] : []) :
+      network.stations.filter(s => [s.name, ...(s.aliases || [])].some(
+        name => name === place || stationLabel(name) === place));
+    if (kind === "station" && !stationId && selectedStations.length > 1) {
+      const choices = selectedStations.map(s => anchor(
+        url({tab, stationId: s.id, station: s.name, line: selectedLine}),
+        esc([stationLabel(s.name), s.city].filter(Boolean).join(" · "))
+      )).join(" ");
+      q("#inquiry").insertAdjacentHTML("beforeend",
+        '<div class="exp-actions" aria-label="选择具体车站">' + choices + "</div>");
+    }
     const routeIds = new Set(selectedStations.flatMap((s) => s.lineIds));
     const match = catalog.filter(
       (r) =>
         (!selectedLine || r.id === selectedLine) &&
-        (!place || (kind === "city" ? r.cities.includes(place) : routeIds.has(r.id)))
+        ((!place && !stationId) || (kind === "city" ? r.cities.includes(place) : routeIds.has(r.id)))
     );
     const pageSize = 12,
       lastPage = Math.max(1, Math.ceil(match.length / pageSize)),
@@ -632,8 +645,8 @@ function addPageJump(pager, page, pages, goToPage) {
       "请使用完整的站名或城市名，再选择对应类型。也可以清空地名查看当前线路。"
     );
     const links = [
-      page > 1 && anchor(url({ tab, kind, place, line: selectedLine, page: page - 1 }), "上一页"),
-      page < lastPage && anchor(url({ tab, kind, place, line: selectedLine, page: page + 1 }), "下一页")
+      page > 1 && anchor(url({ tab, kind, place, stationId, line: selectedLine, page: page - 1 }), "上一页"),
+      page < lastPage && anchor(url({ tab, kind, place, stationId, line: selectedLine, page: page + 1 }), "下一页")
     ].filter(Boolean);
     if (links.length)
       q("#explore-results").insertAdjacentHTML(
