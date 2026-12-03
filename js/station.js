@@ -68,9 +68,8 @@ async function station() {
     '<section class="about-block"><h2>车站位置</h2><div id="station-position"><p>正在核对车站位置…</p></div>' +
     '</section><section class="about-block"><h2>资料与探索</h2>' +
     references(stop.sources) +
-    '<a class="primary" href="explore.html?tab=travel&amp;station=' +
-    encodeURIComponent(stop.name) + '&amp;stationId=' + encodeURIComponent(stop.id) +
-    '">从本站探索铁路旅行</a></section>';
+    '<a class="primary" href="explore.html?tab=services&amp;searchBy=station&amp;q=' +
+    encodeURIComponent(stop.name) + '">查询本站始发或终到的车次</a></section>';
   if (location.hash === "#station-plans") q("#station-plans").scrollIntoView();
   const verified = await showStationPlans(stop);
   const usePlanPoint = Boolean(verified?.preferForStationPlan);

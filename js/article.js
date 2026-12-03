@@ -260,9 +260,9 @@ function serviceContent(r, dataset) {
   });
   return (
     listed + '<div id="line-observed-services" aria-live="polite"></div>' +
-    '<a class="context-link" href="explore.html?tab=travel&amp;line=' +
+    '<a class="context-link" href="explore.html?tab=services&amp;line=' +
     encodeURIComponent(r.id) +
-    '">沿这条线路探索旅行</a>'
+    '">查看本线车次记录</a>'
   );
 }
 function gallery(photos) {

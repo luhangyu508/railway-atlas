@@ -127,7 +127,6 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
   if (options.kind) field.value = options.kind === "workshop" ? "unit" : options.kind;
   try {
     const db = await readData("fleet-lookup/index.json");
-    options.onCatalog?.(db.records);
     const sources = new Map(db.sources.map((s) => [s.id, s]));
     let page = 0;
     const norm = allocationKey;
@@ -174,7 +173,7 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
       return false;
     }
     let selected = null;
-    if (options.kind && initial && field.value === (options.kind === "workshop" ? "unit" : options.kind) && filter.value === initial) {
+    if (options.exact && options.kind && initial) {
       const key = norm(initial);
       const direct = [...groups[field.value].values()].find((entry) => entry.keys.has(key));
       if (direct) {
@@ -189,31 +188,45 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
     let matches = records;
     const setOptions = mountSearchPicker(filter, list, entry => {
       selected = entry;
-      updateFilter();
+      updateFilter(true);
     });
-    function updateFilter() {
+    function updateFilter(reflectUrl = false) {
       const term = norm(filter.value);
       const results = new Set();
-      const options = [];
+      const suggestions = [];
       for (const [kind, entries] of Object.entries(groups)) {
         if (field.value !== "all" && field.value !== kind) continue;
         for (const entry of entries.values()) {
           if (!selected && term && !matchesTerm(kind, entry, term)) continue;
           if (!selected && term) for (const row of entry.rows) results.add(row);
           if (entry.value === "不适用") continue;
-          options.push(entry);
+          suggestions.push(entry);
         }
       }
-      setOptions(options);
+      setOptions(suggestions);
       if (selected) {
         const sample = selected.rows.values().next().value;
-        matches = selected.kind === "serial" && sample.serial
+        matches = selected.kind === "serial" && sample?.serial
           ? records.filter((r) => r.model === sample.model && coversSerial(r, sample.serial))
           : records.filter((r) => selected.rows.has(r));
       } else {
         matches = term ? records.filter((r) => results.has(r)) : records;
       }
       page = 0;
+      if (reflectUrl) {
+        const loc = new URL(location.href);
+        const keyword = filter.value.trim();
+        if (keyword) loc.searchParams.set("q", keyword);
+        else loc.searchParams.delete("q");
+        const kind = selected?.kind || field.value;
+        if (kind !== "all") loc.searchParams.set("allocationKind", kind);
+        else loc.searchParams.delete("allocationKind");
+        if (kind !== "all" && !selected) loc.searchParams.set("match", "contains");
+        else loc.searchParams.delete("match");
+        loc.searchParams.delete("page");
+        history.replaceState(null, "", loc);
+        options.onFilter?.(keyword, kind);
+      }
       render();
     }
     const size = 10;
@@ -299,12 +312,12 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
     }
     filter.oninput = () => {
       selected = null;
-      updateFilter();
+      updateFilter(true);
     };
     field.onchange = () => {
       if (selected) filter.value = "";
       selected = null;
-      updateFilter();
+      updateFilter(true);
     };
     select("#unit-pages").onclick = (e) => {
       const step = e.target.closest("[data-step]")?.dataset.step;

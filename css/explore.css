@@ -326,26 +326,12 @@
   font-size: 19px;
   font-weight: 650;
 }
-.exp-station-list {
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
+#operations-results td,
+#operations-results th {
+  font-variant-numeric: tabular-nums;
 }
-.exp-station-list li {
-  display: flex;
-  gap: 13px;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  padding: 10px 0;
-  border-bottom: 1px solid #e6ece3;
-}
-.exp-station-list li a {
-  font-size: 14px;
-}
-.exp-station-list li small {
-  font-size: 13px;
-  color: #5c7561;
+#operations-results .exp-actions {
+  margin-bottom: 12px;
 }
 .exp-empty h3 {
   font-size: 18px;

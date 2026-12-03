@@ -150,9 +150,8 @@ async function loadTrainTimetable(host, filters) {
       const stops = trips[id];
       const rows = stops.map(([station, arrival, departure], i) => {
         const name = db.stations[station];
-        const travel = new URLSearchParams({tab: "travel", station: name});
-        return '<tr><td>' + (i + 1) + '</td><th scope="row"><a class="inline" title="按此站名探索线路" href="explore.html?' +
-          esc(travel.toString()) + '">' + esc(name) + '</a></th><td>' + (i ? clock(arrival) : '始发') +
+        return '<tr><td>' + (i + 1) + '</td><th scope="row"><a class="inline" title="查看车站与关联线路" href="catalog.html?q=' +
+          encodeURIComponent(name) + '">' + esc(name) + '</a></th><td>' + (i ? clock(arrival) : '始发') +
           '</td><td>' + (i + 1 < stops.length ? clock(departure) : '终到') + '</td></tr>';
       }).join("");
       const range = stamp(applicableRanges(db, detail, meta, changes)) || "此快照没有可核实的开行日期";
@@ -168,6 +167,7 @@ async function loadTrainTimetable(host, filters) {
         '<div class="fleet-scroll"><table class="fleet-table" aria-label="有序停站及到发时刻"><thead><tr>' +
         '<th>站序</th><th>车站</th><th>到达</th><th>出发</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="exp-actions">' + queryLink({q: null, numberMode: null, trip: null, timetablePage: null}, "返回车次目录") +
+        '<a class="exp-link" href="explore.html?tab=operations&amp;q=' + encodeURIComponent(number) + '">查本车今日运用</a>' +
         queryLink({trip: id, edition: meta.version, timetablePage: null}, "本车时刻表独立链接") + '</div>' + attribution;
       return;
     }
@@ -200,7 +200,7 @@ async function loadTrainTimetable(host, filters) {
     if (box.parentElement !== host) return;
     const fleet = document.createElement("section");
     fleet.className = "exp-record parameter-library";
-    fleet.setAttribute("aria-label", "动车组运用记录");
+    fleet.setAttribute("aria-label", "历史车组观测");
     if (observedTrain || /^[A-Z]\d{1,5}$/.test(term)) host.prepend(fleet);
     else host.append(fleet);
     await showTrainObservations(fleet, {
@@ -210,7 +210,7 @@ async function loadTrainTimetable(host, filters) {
 }
 
 async function showTrainObservations(host, filters, queryLink) {
-  host.innerHTML = '<h3>动车组运用记录</h3><p role="status">正在读取有日期的车型记录…</p>';
+  host.innerHTML = '<h3>历史车组观测</h3><p role="status">正在读取有日期的车型记录…</p>';
   try {
     const data = await timetableData("timetables/observations.json");
     if (!host.isConnected) return;
@@ -273,13 +273,13 @@ async function showTrainObservations(host, filters, queryLink) {
       const latest = all.find((r) => r.train === (filters.train || filters.term));
       if (latest) body += '<div class="exp-actions">' + open(latest, "查看 " + latest.train + " 最近收录的记录") + '</div>';
     }
-    host.innerHTML = '<h3>动车组运用记录</h3><p class="spec-scope">Rail.re 历史观测，已收录 ' + fmt(all.length) +
+    host.innerHTML = '<h3>历史车组观测</h3><p class="spec-scope">Rail.re 历史观测，已收录 ' + fmt(all.length) +
       ' 条车组记录，覆盖 ' + fmt(numbers.length) + ' 个车次。核验于 ' + esc(data.checkedAt) + '。</p>' +
       body + connections + '<p class="spec-credit">车型与车组按观测日列出，' +
       '停站时刻按始发日查询。' +
       '<a class="inline" rel="noopener noreferrer" href="https://rail.re/links/">Rail.re 来源说明</a></p>';
   } catch (error) {
     console.error(error);
-    host.innerHTML = '<h3>动车组运用记录</h3><p role="alert">车组记录暂时无法读取，请刷新重试。</p>';
+    host.innerHTML = '<h3>历史车组观测</h3><p role="alert">车组记录暂时无法读取，请刷新重试。</p>';
   }
 }

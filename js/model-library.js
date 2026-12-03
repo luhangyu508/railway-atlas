@@ -1,6 +1,6 @@
 "use strict";
 
-async function loadModelParameters(host, initialTerm, initiallySelected, onCatalog) {
+async function loadModelParameters(host, initialTerm, initiallySelected, onFilter) {
   const section = document.createElement("section");
   section.className = "parameter-library exp-record";
   section.innerHTML =
@@ -21,7 +21,6 @@ async function loadModelParameters(host, initialTerm, initiallySelected, onCatal
   const size = 12;
   try {
     const db = await readData("model-parameters/index.json");
-    onCatalog?.(db.items);
     const byId = new Map(db.items.map((v) => [v.id, v]));
     const attribution = db.attribution;
     let options;
@@ -72,7 +71,7 @@ async function loadModelParameters(host, initialTerm, initiallySelected, onCatal
         renderChoices();
       });
     }
-    async function show(item, reflectUrl) {
+    async function show(item, reflectUrl, reportTerm) {
       const token = ++sequence;
       selected = item?.id;
       picker.value = selected || "";
@@ -80,9 +79,13 @@ async function loadModelParameters(host, initialTerm, initiallySelected, onCatal
       const area = find("#spec-detail");
       if (reflectUrl) {
         const loc = new URL(location.href);
+        loc.searchParams.delete("page");
+        if (input.value) loc.searchParams.set("q", input.value);
+        else loc.searchParams.delete("q");
         if (item) loc.searchParams.set("spec", item.id);
         else loc.searchParams.delete("spec");
         history.replaceState(null, "", loc);
+        onFilter?.(reportTerm ?? item?.name ?? input.value);
       }
       if (!item) {
         area.textContent = "没有查到这个型号，可以输入更短的型号名称。";
@@ -147,10 +150,10 @@ async function loadModelParameters(host, initialTerm, initiallySelected, onCatal
         if (token === sequence) area.textContent = "这份规格暂时未能读取，可重新点选型号。";
       }
     }
-    function reveal(item, reflectUrl) {
+    function reveal(item, reflectUrl, reportTerm) {
       const index = options.findIndex(option => option.id === item?.id);
       page = index < 0 ? 0 : Math.floor(index / size);
-      show(item, reflectUrl);
+      show(item, reflectUrl, reportTerm);
     }
     function byName(name) {
       if (!name) return;
@@ -160,7 +163,7 @@ async function loadModelParameters(host, initialTerm, initiallySelected, onCatal
     }
     input.oninput = () => {
       filterOptions();
-      reveal(byName(input.value) || options.find((x) => x.parameterCount) || options[0], true);
+      reveal(byName(input.value) || options.find((x) => x.parameterCount) || options[0], true, input.value);
     };
     picker.onchange = () => reveal(byId.get(picker.value), true);
     find("#spec-choices").onclick = (e) => {

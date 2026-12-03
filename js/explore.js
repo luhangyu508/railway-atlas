@@ -25,23 +25,32 @@ function addPageJump(pager, page, pages, goToPage) {
     services: ["车次查询", "train"],
     models: ["车型图鉴", "book"],
     allocations: ["配属查询", "fold"],
-    travel: ["旅行探索", "compass"]
+    operations: ["动车组运用记录", "calendar"]
   };
   const params = new URLSearchParams(location.search);
+  if (params.get("tab") === "travel") {
+    const station = params.get("stationId"), line = params.get("line");
+    const place = params.get("station") || params.get("city") || params.get("place");
+    const destination = station ? stationLink(station) : line ? recordLink(line) + "#stations" :
+      place ? "catalog.html?q=" + encodeURIComponent(place) : "";
+    if (destination) { location.replace(destination); return; }
+    const canonical = new URL(location.href);
+    canonical.searchParams.set("tab", "operations");
+    history.replaceState(history.state, "", canonical);
+    params.set("tab", "operations");
+  }
   const tab = Object.hasOwn(modes, params.get("tab")) ? params.get("tab") : "services";
   const term = (params.get("q") || "").trim();
   const date = params.get("date") || "";
   const selectedLine = params.get("line") || "";
   const selectedModel = params.get("model") || "";
-  let catalog = [];
-  let network;
   let records;
   let lines;
   let models;
   function url(options) {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(options)) {
-      if (value || key === "place") search.set(key, value);
+      if (value) search.set(key, value);
     }
     return "explore.html?" + esc(search.toString());
   }
@@ -91,7 +100,7 @@ function addPageJump(pager, page, pages, goToPage) {
       "</select>"
     );
   }
-  function controls(description, fields, hidden = {}) {
+  function controls(description, fields = "", hidden = {}) {
     const hiddenInputs = Object.entries({ tab, ...hidden })
       .filter(([, v]) => v)
       .map(([key, value]) => '<input type="hidden" name="' + esc(key) + '" value="' + esc(value) + '">')
@@ -101,16 +110,14 @@ function addPageJump(pager, page, pages, goToPage) {
       modes[tab][0] +
       '</h2><p class="exp-summary">' +
       esc(description) +
-      '</p><form class="exp-form" action="explore.html" method="get">' +
-      hiddenInputs +
-      fields +
-      '<button class="exp-submit" type="submit">' +
-      icon("search", 16) +
-      "查询</button></form>";
-    if (selectedLine || selectedModel) {
+      '</p>' + (fields ? '<form class="exp-form" action="explore.html" method="get">' +
+        hiddenInputs + fields + '<button class="exp-submit" type="submit">' +
+        icon("search", 16) + "查询</button></form>" : "");
+    if (selectedLine || selectedModel || (tab === "allocations" && date)) {
       const text = [
         selectedLine && (lines.get(selectedLine)?.name || selectedLine),
-        selectedModel && (models.get(selectedModel)?.name || selectedModel)
+        selectedModel && (models.get(selectedModel)?.name || selectedModel),
+        tab === "allocations" && date
       ]
         .filter(Boolean)
         .join(" · ");
@@ -293,14 +300,15 @@ function addPageJump(pager, page, pages, goToPage) {
   function pageOf(matches, render, noun, empty) {
     const size = 12;
     const pages = Math.max(1, Math.ceil(matches.length / size));
-    const page = Math.min(pages, Math.max(1, parseInt(params.get("page"), 10) || 1));
+    const current = new URL(location.href).searchParams;
+    const page = Math.min(pages, Math.max(1, parseInt(current.get("page"), 10) || 1));
     collection(matches.slice((page - 1) * size, page * size).map(render), noun, empty);
     const position = q("#explore-results .exp-collection-head span:last-child");
     position.textContent = matches.length + " " + noun;
     if (pages > 1) {
       const link = (step) =>
         anchor(
-          url({ ...Object.fromEntries(params), tab, page: page + step }),
+          url({ ...Object.fromEntries(current), tab, page: page + step }),
           step > 0 ? "下一页" : "上一页"
         );
       q("#explore-results").insertAdjacentHTML(
@@ -359,67 +367,17 @@ function addPageJump(pager, page, pages, goToPage) {
     );
   }
   function showModels() {
-    controls(
-      "速度、编组、定员与车辆尺寸。",
-      field("从名单选择车型", '<select id="model-name-choice"><option value="">选择车型</option></select>') +
-        field("车型名称", input("q", term, "search", "输入型号或别名")),
-      { model: selectedModel, line: selectedLine }
-    );
-    const picker = q("#model-name-choice");
-    const form = picker.form;
-    const keyword = form.elements.namedItem("q");
-    const spec = document.createElement("input");
-    spec.type = "hidden";
-    spec.name = "spec";
-    spec.disabled = true;
-    form.append(spec);
-    const key = (name) => name.toUpperCase().replace(/[\s－–—-]/g, "");
-    let entries = [];
-    function updateNames(typed) {
-      const query = key(typed);
-      const options = [new Option("选择车型", "")];
-      entries.forEach((item, index) => {
-        if (!query || [item.name, ...(item.aliases || [])].some(name => key(name).includes(query))) {
-          const label = item.name + (item.disambiguation ? " · " + item.disambiguation : "");
-          options.push(new Option(label, String(index)));
-        }
-      });
-      picker.replaceChildren(...options);
+    controls("速度、编组、定员与车辆尺寸。");
+    function showReports(keyword) {
+      const match = records.models.filter(m =>
+        (!selectedModel || selectedModel === m.id) && (!selectedLine || m.lineIds?.includes(selectedLine)) &&
+        (m.name + " " + m.title).toUpperCase().includes(keyword.toUpperCase())
+      );
+      pageOf(match, modelCard, "种车型", "该型号尚无专题档案，技术资料可查看上方参数表。");
+      q("#explore-results .exp-collection-head span").textContent = "专题档案与实景";
     }
-    function useCatalog(items) {
-      const names = new Set(items.map(item => key(item.name)));
-      entries = [...items, ...records.models.filter(m => !names.has(key(m.name)))];
-      updateNames(keyword.value === term ? "" : keyword.value);
-      const currentSpec = keyword.value === term && params.get("spec");
-      const current = entries.findIndex(item => currentSpec ? item.id === currentSpec : key(item.name) === key(keyword.value));
-      if (current >= 0) picker.value = String(current);
-    }
-    picker.onchange = () => {
-      if (!picker.value) return;
-      const item = entries[Number(picker.value)];
-      keyword.value = item.name;
-      spec.disabled = !item.file;
-      spec.value = item.id;
-      form.requestSubmit();
-    };
-    keyword.addEventListener("input", () => {
-      spec.disabled = true;
-      updateNames(keyword.value);
-    });
-    form.addEventListener("submit", () => {
-      const scope = form.elements.namedItem("model");
-      if (scope && key(keyword.value) !== key(models.get(selectedModel)?.name || "")) scope.disabled = true;
-    });
-    useCatalog([]);
-    const match = records.models.filter(
-      (m) =>
-        (!selectedModel || selectedModel === m.id) &&
-        (!selectedLine || m.lineIds?.includes(selectedLine)) &&
-        (m.name + " " + m.title).toUpperCase().includes(term.toUpperCase())
-    );
-    pageOf(match, modelCard, "种车型", "该型号尚无专题档案，本站收录的技术数据请查看上方参数表。");
-    q("#explore-results .exp-collection-head span").textContent = "专题档案与实景";
-    loadModelParameters(q("#parameter-workspace"), term, models.get(selectedModel)?.name, useCatalog);
+    showReports(term);
+    return loadModelParameters(q("#parameter-workspace"), term, models.get(selectedModel)?.name, showReports);
   }
   function allocationCard(a) {
     const m = models.get(a.modelId);
@@ -441,235 +399,29 @@ function addPageJump(pager, page, pages, goToPage) {
     );
   }
   function showAllocations() {
-    const kind = ["model", "unit", "workshop"].includes(params.get("allocationKind")) ? params.get("allocationKind") : "";
+    const kind = ["model", "unit", "workshop", "manufacturer", "serial"].includes(params.get("allocationKind")) ? params.get("allocationKind") : "";
     const scopedModel = models.get(selectedModel)?.name || selectedModel;
-    controls(
-      "配属记录按资料适用日列出。",
-      '<div class="exp-field"><label for="allocation-name-input">选择或输入车型、配属单位或车组号</label><div class="search-picker">' +
-        '<input id="allocation-name-input" name="q" type="search" autocomplete="off" value="' + esc(term) +
-        '" placeholder="如 2190、沈阳局、CR400BF-GS">' +
-        '<div id="allocation-name-options" class="search-options" role="listbox" hidden></div></div></div>' +
-        field("资料适用日期", input("date", date, "date")),
-      { model: selectedModel, line: selectedLine }
-    );
-    const keyword = q("#allocation-name-input");
-    const form = keyword.form;
-    const when = form.elements.namedItem("date");
-    const chosenKind = document.createElement("input");
-    chosenKind.type = "hidden";
-    chosenKind.name = "allocationKind";
-    chosenKind.value = kind;
-    chosenKind.disabled = !kind;
-    form.append(chosenKind);
-    const setOptions = mountSearchPicker(keyword, q("#allocation-name-options"), (item) => {
-      chosenKind.value = item.kind;
-      chosenKind.disabled = false;
-      form.requestSubmit();
+    controls("按车组号、车型、单位或厂家筛选配属资料。");
+    function showReports(keyword, category) {
+      const key = allocationKey(category === "workshop" ? workshopName(keyword) : keyword);
+      const matches = records.allocations.filter(a => {
+        if ((selectedModel && a.modelId !== selectedModel) || (selectedLine && !a.lineIds?.includes(selectedLine)) ||
+          (date && a.asOf !== date)) return false;
+        if (!key) return true;
+        const name = models.get(a.modelId)?.name;
+        if (category === "model") return allocationKey(name).includes(key);
+        if (category === "unit" || category === "workshop") return allocationKey(a.unit).includes(key);
+        if (category === "manufacturer") return false;
+        if (category === "serial") return allocationKey([name, a.serial].filter(Boolean).join(" ")).includes(key);
+        return [a.unit, a.serial, a.object, name].some(v => allocationKey(v).includes(key));
+      });
+      pageOf(matches, allocationCard, "条配属记录", "该条件下暂无配属报道。");
+      q("#explore-results .exp-collection-head span").textContent = "有日期的配属报道";
+    }
+    showReports(term, kind);
+    return loadFleetTable(q("#parameter-workspace"), term, date, scopedModel, {
+      kind, line: selectedLine, exact: params.get("match") !== "contains", onFilter: showReports
     });
-    const reports = records.allocations.filter((a) =>
-      (!selectedModel || a.modelId === selectedModel) && (!selectedLine || a.lineIds?.includes(selectedLine))
-    );
-    let fleet = [];
-    let choices = [];
-    function narrowChoices() {
-      const key = allocationKey(chosenKind.disabled ? keyword.value : "");
-      setOptions(choices.filter((item) => !key || allocationKey(item.value).includes(key)));
-    }
-    function updateChoices() {
-      const unique = new Map();
-      function add(type, value) {
-        if (!value || value === "不适用") return;
-        const id = type + ":" + allocationKey(value);
-        if (!unique.has(id)) unique.set(id, {
-          kind: type, kindLabel: { model: "车型", unit: "配属单位", workshop: "运用所及设施" }[type], value
-        });
-      }
-      for (const r of fleet) {
-        if ((when.value && r.asOf !== when.value) || (selectedLine && !r.lineIds?.includes(selectedLine)) ||
-          (scopedModel && allocationKey(r.model) !== allocationKey(scopedModel))) continue;
-        add("model", r.model);
-        for (const unit of [r.bureau, r.operator, r.depot]) add("unit", unit);
-        add("workshop", r.workshop);
-      }
-      for (const a of reports) {
-        if (when.value && a.asOf !== when.value) continue;
-        add("model", models.get(a.modelId)?.name);
-        add("unit", a.unit);
-      }
-      choices = [...unique.values()].sort((a, b) =>
-        a.kind.localeCompare(b.kind) || a.value.localeCompare(b.value, "zh-CN", { numeric: true })
-      );
-      narrowChoices();
-    }
-    keyword.addEventListener("input", () => { chosenKind.disabled = true; narrowChoices(); });
-    when.addEventListener("input", updateChoices);
-    updateChoices();
-    const key = allocationKey(kind === "workshop" ? workshopName(term) : term);
-    const match = reports.filter((a) => {
-      if (date && a.asOf !== date) return false;
-      const name = models.get(a.modelId)?.name;
-      if (kind === "model") return allocationKey(name) === key;
-      if (kind === "unit" || kind === "workshop") return allocationKey(a.unit).includes(key);
-      return [a.unit, a.serial, a.object, name].some((v) => allocationKey(v).includes(key));
-    });
-    pageOf(match, allocationCard, "条配属记录", "可清空日期，或查看上方按车组检索的配属资料。");
-    q("#explore-results .exp-collection-head span").textContent = "有日期的配属报道";
-    loadFleetTable(q("#parameter-workspace"), term, date, scopedModel, {
-      kind, line: selectedLine, onCatalog(items) { fleet = items; updateChoices(); }
-    });
-  }
-  function travelCard(r, byStation) {
-    const stations = byStation.get(r.id) || [];
-    const stationById = new Map(stations.map(s => [s.id, s]));
-    const listed = (r.stationIds || []).map(id => stationById.get(id)).filter(Boolean);
-    const displayed = [...new Set([...listed, ...stations])];
-    const stops = displayed
-      .map((s) => {
-        const peers = s.lineIds.filter((id) => id !== r.id && lines.has(id));
-        const station = anchor(stationLink(s.id), esc(s.name), "inline");
-        return (
-          "<li><span>" +
-          station +
-          (s.city ? " <small>· " + esc(s.city) + "</small>" : "") +
-          "</span>" +
-          (peers.length
-            ? "<small>同站线路　" +
-              peers.map((id) => anchor(recordLink(id), esc(lines.get(id).name), "inline")).join("，") +
-              "</small>"
-            : "") +
-          "</li>"
-        );
-      })
-      .join("");
-    const services = records.services.filter((s) => s.lineIds.includes(r.id));
-    return (
-      '<article class="exp-record"><div class="exp-lead"><h3>' +
-      esc(r.name) +
-      "</h3>" +
-      flag(r.type) +
-      '</div><p class="exp-muted">' +
-      esc(r.start || "起点待核实") +
-      " — " +
-      esc(r.end || "终点待核实") +
-      '</p><div class="exp-actions">' +
-      details(r.id) +
-      (r.sections?.some((s) => s.bbox || s.hasGeometry || s.geometry) || r.hasGeometry
-        ? anchor("./?line=" + encodeURIComponent(r.id), icon("map", 14) + " 地图定位")
-        : "") +
-      "</div><h4>已收录的沿线车站</h4>" +
-      (stops
-        ? '<ul class="exp-station-list">' + stops + "</ul>"
-        : '<p class="exp-muted">车站信息待补充。</p>') +
-      (services.length
-        ? '<h4>历史车次记录</h4><div class="exp-links">' + services.map(numberLink).join("") + "</div>"
-        : "") +
-      "</article>"
-    );
-  }
-  async function showTravel() {
-    network = await atlasRead("network.json");
-    const kind = params.get("city") || params.get("kind") === "city" ? "city" : "station";
-    const requestedId = kind === "station" ? params.get("stationId") : null;
-    const stationId = network.stationRedirects?.[requestedId] || requestedId;
-    const pinnedStation = stationId && network.stations.find(s => s.id === stationId);
-    const place = (
-      pinnedStation?.name || params.get("station") ||
-      params.get("city") ||
-      (params.has("place") ? params.get("place") : selectedLine ? "" : "北京南")
-    ).trim();
-    const names = {
-      city: [...new Set(catalog.flatMap((r) => r.cities))].sort(),
-      station: [...new Set(network.stations.flatMap((s) => [s.name, ...(s.aliases || [])]))].sort()
-    };
-    function suggestions(mode, prefix) {
-      const choices = [];
-      for (const name of names[mode]) {
-        if (name.includes(prefix)) choices.push('<option value="' + esc(name) + '"></option>');
-        if (choices.length === 40) break;
-      }
-      return choices.join("");
-    }
-    const fieldHtml =
-      '<input list="place-names" type="search" name="place" aria-label="城市或车站名称" value="' +
-      esc(place) +
-      '" placeholder="如 北京南、天津"><datalist id="place-names">' +
-      suggestions(kind, place) +
-      "</datalist>";
-    controls(
-      "探索沿线车站与共站线路。实际车次以当日运行图为准。",
-      field(
-        "出发地类型",
-        select(
-          "kind",
-          [
-            ["station", "车站"],
-            ["city", "城市"]
-          ],
-          kind
-        )
-      ) + field("城市或车站名称", fieldHtml),
-      { line: selectedLine }
-    );
-    const byStation = new Map();
-    for (const s of network.stations)
-      for (const id of s.lineIds || []) {
-        if (!byStation.has(id)) byStation.set(id, []);
-        byStation.get(id).push(s);
-      }
-    const selectedStations = stationId ? (pinnedStation ? [pinnedStation] : []) :
-      network.stations.filter(s => [s.name, ...(s.aliases || [])].some(
-        name => name === place || stationLabel(name) === place));
-    if (kind === "station" && !stationId && selectedStations.length > 1) {
-      const choices = selectedStations.map(s => anchor(
-        url({tab, stationId: s.id, station: s.name, line: selectedLine}),
-        esc([stationLabel(s.name), s.city].filter(Boolean).join(" · "))
-      )).join(" ");
-      q("#inquiry").insertAdjacentHTML("beforeend",
-        '<div class="exp-actions" aria-label="选择具体车站">' + choices + "</div>");
-    }
-    const routeIds = new Set(selectedStations.flatMap((s) => s.lineIds));
-    const match = catalog.filter(
-      (r) =>
-        (!selectedLine || r.id === selectedLine) &&
-        ((!place && !stationId) || (kind === "city" ? r.cities.includes(place) : routeIds.has(r.id)))
-    );
-    const pageSize = 12,
-      lastPage = Math.max(1, Math.ceil(match.length / pageSize)),
-      page = Math.max(1, Math.min(lastPage, parseInt(params.get("page"), 10) || 1));
-    const cards = match
-      .slice((page - 1) * pageSize, page * pageSize)
-      .map((r) => travelCard(r, byStation));
-    collection(
-      cards,
-      "条线路",
-      "请使用完整的站名或城市名，再选择对应类型。也可以清空地名查看当前线路。"
-    );
-    const links = [
-      page > 1 && anchor(url({ tab, kind, place, stationId, line: selectedLine, page: page - 1 }), "上一页"),
-      page < lastPage && anchor(url({ tab, kind, place, stationId, line: selectedLine, page: page + 1 }), "下一页")
-    ].filter(Boolean);
-    if (links.length)
-      q("#explore-results").insertAdjacentHTML(
-        "beforeend",
-        '<div class="exp-actions">共 ' +
-          match.length +
-          " 条 · 第 " +
-          page +
-          " / " +
-          lastPage +
-          " 页　" +
-          links.join("") +
-          "</div>"
-      );
-    const kindInput = q('select[name="kind"]');
-    const placeInput = q('input[name="place"]');
-    kindInput.onchange = () => {
-      placeInput.value = "";
-      q("#place-names").innerHTML = suggestions(kindInput.value, "");
-    };
-    placeInput.oninput = () => {
-      q("#place-names").innerHTML = suggestions(kindInput.value, placeInput.value.trim());
-    };
   }
   q("#mode-nav").innerHTML = Object.entries(modes)
     .map(
@@ -686,14 +438,15 @@ function addPageJump(pager, page, pages, goToPage) {
     .join("");
   document.title = modes[tab][0] + " · 中国铁路图鉴";
   async function load() {
-    [catalog, records] = await Promise.all([atlasIndex(), atlasRead("services.json")]);
+    if (tab === "operations") return showRailOperations(q("#inquiry"), q("#explore-results"), params);
+    const [catalog, serviceData] = await Promise.all([atlasIndex(), atlasRead("services.json")]);
+    records = serviceData;
     lines = new Map(catalog.map((r) => [r.id, r]));
     models = new Map(records.models.map((m) => [m.id, m]));
     const actions = {
       services: showServices,
       models: showModels,
-      allocations: showAllocations,
-      travel: showTravel
+      allocations: showAllocations
     };
     await actions[tab]();
   }
