@@ -1,0 +1,70 @@
+{
+  "name": "嵊州新昌",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95408899",
+  "stationCoordinate": [
+    120.8161274,
+    29.5290742
+  ],
+  "throughName": "杭台高速线",
+  "siding": {
+    "id": 1539659849,
+    "version": 1,
+    "nodes": [
+      14019248861,
+      14019248862,
+      14019248863,
+      14019248864,
+      14019248865,
+      14019248866,
+      14019248867,
+      14019248868
+    ],
+    "snapshot": "2026-07-28T02:16:18Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1532941754,
+      "version": 2,
+      "nodes": [
+        13970099162,
+        14019248861,
+        13970099161
+      ],
+      "snapshot": "2026-07-28T02:16:18Z",
+      "tags": {
+        "railway": "rail",
+        "name": "杭台高速线",
+        "usage": "main"
+      }
+    },
+    {
+      "id": 1532941677,
+      "version": 2,
+      "nodes": [
+        13970099161,
+        13970098907,
+        13970098906,
+        14019248868,
+        13970099083
+      ],
+      "snapshot": "2026-07-28T02:16:18Z",
+      "tags": {
+        "railway": "rail",
+        "name": "杭台高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    14019248861,
+    14019248868
+  ],
+  "distanceMetres": {
+    "toSiding": 79,
+    "toThrough": 85
+  }
+}

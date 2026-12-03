@@ -1,0 +1,57 @@
+{
+  "name": "民和南",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95552930",
+  "stationCoordinate": [
+    102.8482275,
+    36.3062009
+  ],
+  "throughName": "兰新客专线",
+  "siding": {
+    "id": 450663385,
+    "version": 3,
+    "nodes": [
+      12758313796,
+      12758313795,
+      4475827674,
+      12758313794,
+      4475827649,
+      4475827638
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 392584993,
+      "version": 17,
+      "nodes": [
+        3957968498,
+        12758329801,
+        12758313796,
+        4475827673,
+        2683968672,
+        4475827638,
+        12758313799,
+        3957968499
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "兰新客专线",
+        "name:zh": "兰新客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    12758313796,
+    4475827638
+  ],
+  "distanceMetres": {
+    "toSiding": 19,
+    "toThrough": 27
+  }
+}

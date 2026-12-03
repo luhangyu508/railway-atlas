@@ -1,0 +1,55 @@
+{
+  "name": "东台",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=93800905",
+  "stationCoordinate": [
+    120.3394002,
+    32.8760478
+  ],
+  "throughName": "盐通高速线",
+  "siding": {
+    "id": 1152512510,
+    "version": 2,
+    "nodes": [
+      8061488000,
+      10719779992,
+      10719779991,
+      10719779990,
+      10719779989,
+      10719779988,
+      10719779987,
+      10719779986
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 986699500,
+      "version": 5,
+      "nodes": [
+        9120491320,
+        10719779986,
+        8061488000,
+        9136590366
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "盐通高速线",
+        "name:zh": "盐通高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    8061488000,
+    10719779986
+  ],
+  "distanceMetres": {
+    "toSiding": 83,
+    "toThrough": 90
+  }
+}

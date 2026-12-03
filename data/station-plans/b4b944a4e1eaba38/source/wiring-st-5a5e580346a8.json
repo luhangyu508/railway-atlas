@@ -1,0 +1,51 @@
+{
+  "name": "剑门关",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95368546",
+  "stationCoordinate": [
+    105.4808827,
+    32.2839649
+  ],
+  "throughName": "西成客专线",
+  "siding": {
+    "id": 1575534502,
+    "version": 1,
+    "nodes": [
+      14349901357,
+      14349901359,
+      14349901362,
+      14349901360
+    ],
+    "snapshot": "2026-12-03T14:35:20Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1575534635,
+      "version": 1,
+      "nodes": [
+        14349901707,
+        14349901357,
+        14349901360,
+        14349901680
+      ],
+      "snapshot": "2026-12-03T14:35:20Z",
+      "tags": {
+        "railway": "rail",
+        "name": "西成客专线",
+        "name:zh": "西成客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    14349901357,
+    14349901360
+  ],
+  "distanceMetres": {
+    "toSiding": 7,
+    "toThrough": 2
+  }
+}

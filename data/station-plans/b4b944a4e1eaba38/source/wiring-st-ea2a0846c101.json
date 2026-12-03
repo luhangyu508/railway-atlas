@@ -1,0 +1,58 @@
+{
+  "name": "泾县",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556407",
+  "stationCoordinate": [
+    118.3834924,
+    30.6607147
+  ],
+  "throughName": "合福高速线",
+  "siding": {
+    "id": 923074999,
+    "version": 1,
+    "nodes": [
+      8568900631,
+      8568900627,
+      8568900628,
+      8568900629,
+      8568868615,
+      8568868616,
+      8568900617,
+      8568900618
+    ],
+    "snapshot": "2026-12-03T14:34:18Z",
+    "tags": {
+      "railway": "rail",
+      "usage": "branch",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 717146304,
+      "version": 10,
+      "nodes": [
+        6735257237,
+        8568900631,
+        6735257238,
+        3467725149,
+        8568900618,
+        6735257236
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "合福高速线",
+        "name:zh": "合福高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    8568900631,
+    8568900618
+  ],
+  "distanceMetres": {
+    "toSiding": 50,
+    "toThrough": 41
+  }
+}

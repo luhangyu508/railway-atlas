@@ -10,10 +10,22 @@ function stationPlanView(plan) {
   return /^platforms?-/.test(plan.src) || plan.title.includes("站台与股道") ? "platforms" : "wiring";
 }
 
+function platformOrder(groups) {
+  if (!groups?.length) return "";
+  const labels = {platform: "站台", track: "股道", note: "说明"};
+  const content = groups.map(group =>
+    (group.name ? "<h4>" + esc(group.name) + "</h4>" : "") +
+    '<ol class="platform-sequence">' + group.rows.map(row =>
+      '<li><small>' + esc(labels[row.kind] || "说明") + '</small><span>' + esc(row.label) + '</span></li>'
+    ).join("") + "</ol>").join("");
+  return '<details class="platform-order"><summary>按顺序查看站台与股道</summary>' + content + "</details>";
+}
+
 function stationFigure(plan, index, root, station) {
   const links = [sourceLink({title: plan.license, url: plan.licenseUrl}),
     sourceLink({title: "图形来源", url: plan.diagramUrl || plan.sourceUrl})];
   if (plan.dataFile) links.push('<a download href="' + esc(root + 'source/' + plan.dataFile) + '">轨道源数据</a>');
+  if (plan.platformDataFile) links.push('<a download href="' + esc(root + 'source/' + plan.platformDataFile) + '">站台轮廓数据</a>');
   for (const [i, url] of (plan.scopeSources || []).entries()) links.push(sourceLink({title: "范围依据 " + (i + 1), url}));
   if (plan.projectUrl) links.push(sourceLink({title: "项目资料", url: plan.projectUrl}));
   if (plan.creditsFile) links.push('<a href="' + esc(root + 'assets/' + plan.creditsFile) +
@@ -25,7 +37,7 @@ function stationFigure(plan, index, root, station) {
     '" height="' + Number(plan.height) + '" src="' + esc(root + "assets/" + plan.src) + '" alt="' +
     esc(stationLabel(station.name) + " · " + caption) + '"><span>放大查看</span></button><figcaption><strong>' +
     esc(caption) + '</strong>' + (plan.scope ? '<p>' + esc(plan.scope) + '</p>' : '') +
-    '<small>' + [esc(plan.credit), esc(plan.date || ""), ...links].filter(Boolean).join(" · ") + '</small></figcaption></figure>';
+    '<small>' + [esc(plan.credit), esc(plan.date || ""), ...links].filter(Boolean).join(" · ") + '</small></figcaption></figure>' + platformOrder(plan.orderedGroups);
 }
 
 function platformFacts(facts, article) {
@@ -96,7 +108,7 @@ async function showStationPlans(stop) {
         (ref.scope ? '<small>' + esc(ref.scope) + '</small>' : '') + '</p>');
     }
     const facts = platformFacts(record.facts, record.article);
-    if (facts) body.platforms.unshift(facts);
+    if (facts) body.platforms.push(facts);
     const views = Object.keys(body).filter(key => body[key].length);
     const nav = views.length > 1 ? '<nav class="station-view-nav" aria-label="本站图件">' + views.map(key =>
       '<a data-plan="' + key + '" href="#station-' + key + '">' + stationViewNames[key] + '</a>').join("") + '</nav>' : '';

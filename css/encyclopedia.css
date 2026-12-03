@@ -757,7 +757,7 @@ dialog button {
 .plan-toolbar strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .plan-toolbar button { flex-shrink: 0; }
 .plan-viewport { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.plan-viewport img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.plan-viewport img { display: block; width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .plan-viewport.enlarged img { width: max(180%, 90rem); height: auto; max-width: none; }
 @media (max-width: 600px) {
   .plan-toolbar { font-size: .86rem; }
@@ -765,3 +765,11 @@ dialog button {
 }
 
 .station-sequence .station-diagram-link { display: inline-block; margin-left: .35rem; color: #506a5b; font-size: .78rem; font-weight: 500; text-decoration: underline; text-underline-offset: .2em; }
+
+.platform-order { margin: .5rem 0 1rem; border-block: 1px solid var(--rule); }
+.platform-order summary { padding: .7rem 0; cursor: pointer; color: #234f42; font-weight: 650; }
+.platform-order h4 { margin: .65rem 0 .3rem; }
+.platform-sequence { padding: 0; margin: .2rem 0 .8rem; list-style: none; }
+.platform-sequence li { display: grid; grid-template-columns: 3.2rem 1fr; gap: .5rem; align-items: baseline; padding: .35rem .5rem; overflow-wrap: anywhere; }
+.platform-sequence li:nth-child(odd) { background: #f2f5f1; }
+.platform-sequence small { color: #4d675b; }

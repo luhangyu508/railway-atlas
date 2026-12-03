@@ -1,0 +1,52 @@
+{
+  "name": "云阳",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95368921",
+  "stationCoordinate": [
+    108.7200971,
+    30.9999767
+  ],
+  "throughName": "郑渝高速线",
+  "siding": {
+    "id": 1054268574,
+    "version": 1,
+    "nodes": [
+      9688577274,
+      9688577273,
+      9688577272,
+      9688577271
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 815913213,
+      "version": 10,
+      "nodes": [
+        7620226722,
+        9688577271,
+        9688577274,
+        9688577278,
+        7620226716
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "郑渝高速线",
+        "name:zh": "郑渝高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    9688577274,
+    9688577271
+  ],
+  "distanceMetres": {
+    "toSiding": 55,
+    "toThrough": 62
+  }
+}

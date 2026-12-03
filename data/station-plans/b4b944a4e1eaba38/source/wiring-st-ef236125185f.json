@@ -1,0 +1,53 @@
+{
+  "name": "秦安",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95368517",
+  "stationCoordinate": [
+    105.6551787,
+    34.8471947
+  ],
+  "throughName": "徐兰高速线",
+  "siding": {
+    "id": 696029080,
+    "version": 1,
+    "nodes": [
+      6535893352,
+      6535893351,
+      6535893350,
+      6535893349
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 696029081,
+      "version": 9,
+      "nodes": [
+        6535893356,
+        6535893352,
+        6535893354,
+        6535893353,
+        6535893349,
+        6535893355
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "徐兰高速线",
+        "name:zh": "徐兰高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    6535893352,
+    6535893349
+  ],
+  "distanceMetres": {
+    "toSiding": 33,
+    "toThrough": 39
+  }
+}

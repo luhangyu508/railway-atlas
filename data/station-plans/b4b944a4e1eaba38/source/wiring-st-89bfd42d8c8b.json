@@ -1,0 +1,52 @@
+{
+  "name": "通渭",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95564096",
+  "stationCoordinate": [
+    105.2593837,
+    35.196262
+  ],
+  "throughName": "徐兰高速线",
+  "siding": {
+    "id": 728106805,
+    "version": 2,
+    "nodes": [
+      6823054805,
+      6823054804,
+      6823054803,
+      6823054802
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 588783754,
+      "version": 10,
+      "nodes": [
+        6823054808,
+        5622947561,
+        6823054805,
+        6823054802,
+        5622947562
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "徐兰高速线",
+        "name:zh": "徐兰高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    6823054805,
+    6823054802
+  ],
+  "distanceMetres": {
+    "toSiding": 37,
+    "toThrough": 43
+  }
+}

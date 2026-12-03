@@ -1,0 +1,59 @@
+{
+  "name": "双流西",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95500220",
+  "stationCoordinate": [
+    103.9170384,
+    30.5451818
+  ],
+  "throughName": "成贵客专线",
+  "siding": {
+    "id": 668774748,
+    "version": 4,
+    "nodes": [
+      6262789587,
+      6320381975,
+      6262789588,
+      7199843329,
+      6320381973,
+      6262789589,
+      6262789590
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 318081021,
+      "version": 14,
+      "nodes": [
+        3244546911,
+        6262789590,
+        3244546910,
+        7848129478,
+        6320381974,
+        6262789587,
+        3244546909,
+        6320381982,
+        3244546908
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "成贵客专线",
+        "name:zh": "成贵客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    6262789587,
+    6262789590
+  ],
+  "distanceMetres": {
+    "toSiding": 8,
+    "toThrough": 2
+  }
+}

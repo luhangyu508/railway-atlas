@@ -1,0 +1,53 @@
+{
+  "name": "泗阳",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=94042709",
+  "stationCoordinate": [
+    118.7087571,
+    33.7559585
+  ],
+  "throughName": "宿淮线",
+  "siding": {
+    "id": 1034504937,
+    "version": 2,
+    "nodes": [
+      9529993779,
+      9529993792,
+      9529993793,
+      9529993712
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1218956654,
+      "version": 2,
+      "nodes": [
+        3156295194,
+        9529993779,
+        9529993778,
+        9529993791,
+        9529993712,
+        9529993692,
+        11294988658
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "宿淮线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    9529993779,
+    9529993712
+  ],
+  "distanceMetres": {
+    "toSiding": 44,
+    "toThrough": 48
+  }
+}

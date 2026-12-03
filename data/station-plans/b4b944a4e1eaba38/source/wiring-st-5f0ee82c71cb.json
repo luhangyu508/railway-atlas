@@ -1,0 +1,56 @@
+{
+  "name": "安顺西",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95499870",
+  "stationCoordinate": [
+    105.8723451,
+    26.2021337
+  ],
+  "throughName": "沪昆高速线",
+  "siding": {
+    "id": 1226075352,
+    "version": 2,
+    "nodes": [
+      11370074838,
+      11370082481,
+      11370082482,
+      11370082483,
+      11370074841
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 912770608,
+      "version": 9,
+      "nodes": [
+        8479104223,
+        11370074832,
+        11370074835,
+        11370074837,
+        11370074838,
+        11370074841,
+        11370074846,
+        11370074844,
+        11370074831
+      ],
+      "snapshot": "2026-12-03T14:34:18Z",
+      "tags": {
+        "railway": "rail",
+        "name": "沪昆高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    11370074838,
+    11370074841
+  ],
+  "distanceMetres": {
+    "toSiding": 64,
+    "toThrough": 71
+  }
+}

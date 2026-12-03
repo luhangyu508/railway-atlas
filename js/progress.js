@@ -84,9 +84,16 @@ atlasManifest().then(async (manifest) => {
 readData("station-plans/manifest.json").then(manifest => {
   if (!manifest.views) return;
   const counts = manifest.views;
-  q("#station-coverage-count").textContent = "已核对 " + fmt(manifest.stations) + " 座车站。配线图覆盖 " +
-    fmt(counts.wiringSections) + " 站，站台与股道资料覆盖 " + fmt(counts.platformSections) +
-    " 站，轨道平面图覆盖 " + fmt(counts.trackMaps) + " 站。另有 " + fmt(counts.constructionOnly) + " 站仅收录在建线位图，" + fmt(counts.siteOnly) + " 站仅有预留站址附近的线路。";
+  const summary = q("#station-coverage-count");
+  if (Number.isInteger(counts.referenceViews)) {
+    summary.textContent = "已核对 " + fmt(manifest.stations) + " 座车站，其中 " + fmt(counts.referenceViews) +
+      " 站可像北京北站、北京南站一样，在站内对照三种图件。全库有 " + fmt(counts.stationWiring) +
+      " 站可看车站配线图，" + fmt(counts.platformFigures) + " 站可看站台与股道排列，" +
+      fmt(counts.trackMaps) + " 站可看轨道平面图。各图的站区和年代见图注。";
+  } else {
+    summary.textContent = "已核对 " + fmt(manifest.stations) + " 座车站。站台与股道资料覆盖 " +
+      fmt(counts.platformSections) + " 站，轨道平面图覆盖 " + fmt(counts.trackMaps) + " 站。";
+  }
   q("#station-ledger").href = "data/station-plans/" + manifest.version + "/station-views.csv";
   q("#station-coverage").hidden = false;
 }).catch(() => {});

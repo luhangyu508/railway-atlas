@@ -1,0 +1,52 @@
+{
+  "name": "庆城",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=93158840",
+  "stationCoordinate": [
+    107.7849501,
+    36.0772814
+  ],
+  "throughName": "银西高速线",
+  "siding": {
+    "id": 963752390,
+    "version": 1,
+    "nodes": [
+      5978430863,
+      8914665895,
+      8914665894,
+      8914665893
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 963752394,
+      "version": 4,
+      "nodes": [
+        5978430864,
+        5978430863,
+        5196244709,
+        8914665893,
+        5196244708
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "银西高速线",
+        "name:zh": "银西高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    5978430863,
+    8914665893
+  ],
+  "distanceMetres": {
+    "toSiding": 46,
+    "toThrough": 53
+  }
+}

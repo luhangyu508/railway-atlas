@@ -1,0 +1,57 @@
+{
+  "name": "弋阳",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95432957",
+  "stationCoordinate": [
+    117.4397155,
+    28.4142451
+  ],
+  "throughName": "沪昆高速线",
+  "siding": {
+    "id": 843319982,
+    "version": 2,
+    "nodes": [
+      7866635784,
+      7866661285,
+      13508577355,
+      7866661286,
+      7866661287,
+      7866635770
+    ],
+    "snapshot": "2026-05-31T22:37:44Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 843319971,
+      "version": 8,
+      "nodes": [
+        7866635764,
+        3100176068,
+        7866635770,
+        7866635765,
+        7866635784,
+        3100176067,
+        7866635767,
+        7866661300,
+        3100176066
+      ],
+      "snapshot": "2026-05-31T22:37:44Z",
+      "tags": {
+        "railway": "rail",
+        "name": "沪昆高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    7866635784,
+    7866635770
+  ],
+  "distanceMetres": {
+    "toSiding": 26,
+    "toThrough": 32
+  }
+}

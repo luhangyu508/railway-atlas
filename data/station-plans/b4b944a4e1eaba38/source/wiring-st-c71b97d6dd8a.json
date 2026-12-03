@@ -1,0 +1,53 @@
+{
+  "name": "阳澄湖",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95399539",
+  "stationCoordinate": [
+    120.8573261,
+    31.3822528
+  ],
+  "throughName": "沪宁城际线",
+  "siding": {
+    "id": 531376932,
+    "version": 4,
+    "nodes": [
+      5158270421,
+      5158270422,
+      5158270423,
+      5158270424
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 78927166,
+      "version": 16,
+      "nodes": [
+        800178109,
+        5158270421,
+        5158270424,
+        800177619,
+        7872524412,
+        3534833687
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "沪宁城际线",
+        "name:zh": "沪宁城际线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    5158270421,
+    5158270424
+  ],
+  "distanceMetres": {
+    "toSiding": 29,
+    "toThrough": 32
+  }
+}
