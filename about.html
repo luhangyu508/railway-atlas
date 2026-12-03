@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>数据说明 · 中国铁路图鉴</title>
     <link rel="stylesheet" href="css/site.css?v=d1eacaca986d6ffe" />
-    <link rel="stylesheet" href="css/encyclopedia.css?v=832cf6a926f8a663" />
+    <link rel="stylesheet" href="css/encyclopedia.css?v=50c6bc4035d99b72" />
   </head>
   <body>
     <header></header>
@@ -29,8 +29,7 @@
       <section class="about-block">
         <h2>开放铁路轨道</h2>
         <p>
-          按 OpenStreetMap 的原始名称检索已采集的铁路轨迹。图层保留分离线段，覆盖范围以 HOT / HDX
-          中国铁路快照为准。开放图中的同名轨道可以分属不同地区。
+          按 OpenStreetMap 名称查找轨道。数据取自 HOT / HDX 中国铁路快照，同名轨道可能位于不同地区。
         </p>
         <a class="download" href="tracks.html">打开轨道地图</a>
         <a class="download" href="data/open-tracks/index.json">下载开放轨道索引</a>
@@ -38,7 +37,7 @@
       <section class="about-block">
         <h2>全国目录与局集团清单</h2>
         <div id="nation-coverage" class="counts-grid" aria-live="polite"></div>
-        <p>清单保留各局原列名称及区段。同名线路可分见多个局，公开线路条目、局集团清单和地图百科分别统计。</p>
+        <p>跨局区段按各局原名列出，公开条目、局集团清单与地图百科分别计数。</p>
         <a class="download" href="national.html">打开全国目录</a>
         <p id="network-count" aria-live="polite"></p>
         <a class="download" href="national.html?view=networks">查客运线路与八纵八横</a>
@@ -47,7 +46,7 @@
         <h2>站内参数与配属覆盖</h2>
         <div id="parameter-coverage" class="counts-grid" aria-live="polite"></div>
         <p>
-          参数按工程或运营范围列出，配属记录注明资料日期。
+          线路参数按区段、配属资料按日期列出。
         </p>
         <a class="download" href="line-parameters.html">查询线路参数</a>
         <a class="download" href="explore.html?tab=models">查询车型参数</a>
@@ -59,7 +58,7 @@
           收录干线、支线、城际、地方、旅游、专用及历史铁路。地图默认展示已核实运营区段，缺少轨迹时保留文字档案。
         </p>
         <p>
-          分段通车、全线贯通分别记录。历史线位与组合通道的里程、速度按各自范围标注。
+          通车日期、里程和速度均注明适用区段。
         </p>
       </section>
       <section id="verification" class="about-block" hidden>
@@ -74,7 +73,7 @@
           Mercator。全国视图显示简化轨迹，放大后加载细节。
         </p>
         <p>
-          轨迹按站序与轨道连接关系提取，缺口保留。里程取自工程或运营资料，地图测量值受站内进路、改线和简化精度影响。
+          轨迹按站序和接轨关系提取，缺口保留。里程取自工程或运营资料。
         </p>
         <p>
           轨道数据库 ©
@@ -106,7 +105,7 @@
       </section>
       <a class="primary" href="./">返回地图探索</a>
     </main>
-    <script src="js/ui.js?v=990e3a755dbb2b9c"></script>
-    <script src="js/progress.js?v=aed170fa81de183b"></script>
+    <script src="js/ui.js?v=13146d0e9df075cb"></script>
+    <script src="js/progress.js?v=a2a8ae7ea463ac60"></script>
   </body>
 </html>

@@ -61,7 +61,7 @@ async function station() {
             )
             .join("") +
           "</div>" +
-          references(h.sources) +
+          (h.sources?.length ? '<details class="section-row"><summary>枢纽资料来源</summary>' + references(h.sources) + '</details>' : "") +
           "</section>"
       )
       .join("") +

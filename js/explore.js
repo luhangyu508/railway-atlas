@@ -219,7 +219,7 @@ function addPageJump(pager, page, pages, goToPage) {
     const options = [["", "全部字头"], ...prefixes.map(p => [p, p + " 字头"]),
       ["numeric", "无字头（纯数字）"], ["station", "按起讫站查询"]];
     controls(
-      "按车次或起讫站查询，日期以始发站发车日为准。",
+      "日期按始发站发车日计算。",
       field("车次字头", select("prefix", options, prefix)) +
         field('<span id="service-query-label"></span>', '<input type="search" name="number" autocomplete="off">') +
         field("适用日期", input("date", date, "date")) +
@@ -357,7 +357,7 @@ function addPageJump(pager, page, pages, goToPage) {
   }
   function showModels() {
     controls(
-      "查询车型的速度、编组、定员和车辆尺寸。",
+      "速度、编组、定员与车辆尺寸。",
       field("从名单选择车型", '<select id="model-name-choice"><option value="">选择车型</option></select>') +
         field("车型名称", input("q", term, "search", "输入型号或别名")),
       { model: selectedModel, line: selectedLine }
@@ -441,7 +441,7 @@ function addPageJump(pager, page, pages, goToPage) {
     const kind = ["model", "unit", "workshop"].includes(params.get("allocationKind")) ? params.get("allocationKind") : "";
     const scopedModel = models.get(selectedModel)?.name || selectedModel;
     controls(
-      "按车组号、车型或单位查配属，记录按资料适用日期列出。",
+      "配属记录按资料适用日列出。",
       '<div class="exp-field"><label for="allocation-name-input">选择或输入车型、配属单位或车组号</label><div class="search-picker">' +
         '<input id="allocation-name-input" name="q" type="search" autocomplete="off" value="' + esc(term) +
         '" placeholder="如 2190、沈阳局、CR400BF-GS">' +
@@ -591,7 +591,7 @@ function addPageJump(pager, page, pages, goToPage) {
       suggestions(kind, place) +
       "</datalist>";
     controls(
-      "从城市或车站查找沿线去处和共站线路。实际车次以当日运行图为准。",
+      "探索沿线车站与共站线路。实际车次以当日运行图为准。",
       field(
         "出发地类型",
         select(

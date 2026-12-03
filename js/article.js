@@ -200,13 +200,13 @@ function relationContent(r) {
               (c.text ? " · " + esc(c.text) : "") +
               "</small>" +
               (c.junctionId ? '<a class="context-link" href="' + junctionLink(c.junctionId) + '">' + esc(c.junctionName) + '</a>' : '') +
-              (c.sources?.length ? sources(c.sources) : "") +
+              (c.sources?.length ? '<details class="section-row"><summary>关系来源</summary>' + sources(c.sources) + '</details>' : "") +
               "</div>"
             );
           })
           .join("") +
         "</div>"
-    : note("该条目的跨线接轨或共线关系待补充。可进入车站档案查看已收录关联。");
+    : note("跨线接轨与共线资料待补充。");
 }
 function serviceContent(r, dataset) {
   const trips = (dataset.services || []).filter((t) => t.lineIds?.includes(r.id));
@@ -243,10 +243,10 @@ function serviceContent(r, dataset) {
     if (!host) return;
     const paths = (archive.paths?.records || []).filter((path) => path.lineId === r.id);
     if (!paths.length) {
-      host.innerHTML = trips.length ? "" : note("当前资料库尚无关联该线路的带日期车次记录。");
+      host.innerHTML = trips.length ? "" : note("本线暂无带日期的车次记录。");
       return;
     }
-    host.innerHTML = "<h3>经由本线的动车组</h3>" + note("点选车次可查看标注日期的车组号、车型和计划停站。") +
+    host.innerHTML = "<h3>经由本线的动车组</h3>" +
       '<div class="related-list">' + paths.map((path) => {
         const date = path.dates[path.dates.length - 1];
         const url = new URLSearchParams({tab: "services", q: path.train, date});
@@ -413,52 +413,71 @@ async function drawArticleMap(r, scope) {
   map.scrollWheelZoom.disable();
   q("#geometry-caption").textContent = [...new Set(captions)].join(" ");
 }
-function addSectionParameters(line) {
-  const panel = q("#section-specs");
+function loadOnOpen(selector, render) {
+  const panel = q(selector);
   if (!panel) return;
-  const content = panel.querySelector(".section-spec-facts");
+  const content = panel.querySelector("[data-panel-content]");
   let loading = false;
-  panel.addEventListener("toggle", async () => {
-    if (!panel.open || loading || content.dataset.ready) return;
+  const load = async () => {
+    if (!panel.open || loading) return;
     loading = true;
+    content.textContent = "正在读取…";
     try {
-      const index = await readData("line-parameters/index.json");
-      const names = [line.name, ...(line.aliases || [])];
-      const ref = line.parameterRef;
-      const match = index.items.find((x) => x.status === "available" && (ref ? x.id === ref.document : names.includes(x.name)));
-      if (!match) {
-        content.textContent = "该档案尚未与来源库中的同名线路建立精确对应。可按名称查其他区段。";
-        return;
-      }
-      const shard = await readData("line-parameters/" + index.version + "/" + match.shard + ".json");
-      const record = shard[match.id];
-      const sections = ref?.section ? record.sections.filter((s) => s.name === ref.section && s.scope === ref.scope) : record.sections;
-      if (!sections.length) throw new Error("找不到核实的参数区段");
-      content.innerHTML =
-        sections
-          .map(
-            (section) =>
-              "<h3>" +
-              esc(section.name || record.name) +
-              "</h3><p>" +
-              esc([section.trackName, section.scope].filter(Boolean).join(" · ")) +
-              "</p>" +
-              facts([...section.events, ...section.metrics].map(({ label, value }) => [label, value]))
-          )
-          .join("") +
-        '<p class="archive-note">' +
-        sourceLink({ title: index.license.publisher, url: record.url }) +
-        " · " +
-        sourceLink({ title: index.license.name, url: index.license.url }) +
-        " · 参数查阅日期 " +
-        esc(index.asOf) +
-        "</p>";
-      content.dataset.ready = "1";
+      await render(content);
+      panel.removeEventListener("toggle", load);
     } catch {
-      content.textContent = "区段参数暂时未能加载，收起后可重新打开。";
+      content.textContent = "资料暂时无法加载，收起后重新展开可重试。";
     } finally {
       loading = false;
     }
+  };
+  panel.addEventListener("toggle", load);
+}
+function addSectionParameters(line) {
+  loadOnOpen("#section-specs", async content => {
+    const index = await readData("line-parameters/index.json");
+    const names = [line.name, ...(line.aliases || [])];
+    const ref = line.parameterRef;
+    const match = index.items.find((x) => x.status === "available" && (ref ? x.id === ref.document : names.includes(x.name)));
+    if (!match) {
+      content.textContent = "暂无已核实的对应区段。";
+      return;
+    }
+    const shard = await readData("line-parameters/" + index.version + "/" + match.shard + ".json");
+    const record = shard[match.id];
+    const sections = ref?.section ? record.sections.filter((s) => s.name === ref.section && s.scope === ref.scope) : record.sections;
+    if (!sections.length) throw new Error("找不到核实的参数区段");
+    content.innerHTML =
+      sections
+        .map(
+          (section) =>
+            "<h3>" +
+            esc(section.name || record.name) +
+            "</h3><p>" +
+            esc([section.trackName, section.scope].filter(Boolean).join(" · ")) +
+            "</p>" +
+            facts([...section.events, ...section.metrics].map(({ label, value }) => [label, value]))
+        )
+        .join("") +
+      '<p class="archive-note">' +
+      sourceLink({ title: index.license.publisher, url: record.url }) +
+      " · " +
+      sourceLink({ title: index.license.name, url: index.license.url }) +
+      " · 参数查阅日期 " +
+      esc(index.asOf) +
+      "</p>";
+  });
+}
+function addPassengerLinks(lineId) {
+  loadOnOpen("#line-checklist", async content => {
+    const data = await readData("catalog/passenger-network.json");
+    const related = data.items.filter(item => item.lineId === lineId ||
+      item.members?.some(member => member.lineId === lineId));
+    const groups = new Map(data.groups.map(group => [group.id, group.name]));
+    content.innerHTML = related.length ? related.map(item =>
+      '<p><a class="inline" href="national.html?view=networks&amp;id=' + encodeURIComponent(item.id) +
+      '">' + esc(groups.get(item.groupId)) + ' · ' + esc(item.raw) + '</a></p>'
+    ).join("") : note("暂无关联清单。");
   });
 }
 async function article() {
@@ -485,6 +504,7 @@ async function article() {
   const returnMap = mapLink + (selectedScope ? "&amp;scope=" + encodeURIComponent(selectedScope.name) : "");
   document.title = r.name + " · 中国铁路图鉴";
   const stationList = stationContent(r);
+  const hubs = new Map([...(r.connectorHubs || []), ...(r.contextHubs || [])].map(hub => [hub.id, hub]));
   const entries = [
     [
       "overview",
@@ -511,7 +531,7 @@ async function article() {
         ]) +
         (passengerStops(r).length ? '<p><a class="context-link" href="#stations">查看沿线 ' + passengerStops(r).length + ' 座' + (r.majorPassengerStationIds ? '主要客运站' : '车站') + '</a></p>' : '') +
         (r.notes && ![r.scope,r.lengthScope,r.intro].includes(r.notes) ? '<details class="section-row"><summary>档案备注</summary>' + note(r.notes) + '</details>' : "") + verificationHistory(r.extensions?.verification) +
-        management(r) + '<div id="line-checklist"></div>' +
+        management(r) + '<details class="section-row" id="line-checklist"><summary>客运清单与通道</summary><div data-panel-content></div></details>' +
         (r.extensions?.operatingRoutes?.length ? "<h3>组成线路</h3>" + r.extensions.operatingRoutes.map(branch => {
           const stations = r.stationRefs;
           const start = stations.find(s => s.id === branch.fromStationId)?.name;
@@ -566,13 +586,13 @@ async function article() {
         technicalTables(r.extensions?.technicalTables) +
         (r.extensions?.parameterDocuments?.length ? '<h3>分线参数档案</h3><div class="chips">' +
           r.extensions.parameterDocuments.map(doc => '<a class="context-link" href="' + esc(parameterLink(doc)) + '">' + esc(doc.name) + '</a>').join('') + '</div>' :
-        '<details class="section-row" id="section-specs"><summary>查看分区段技术参数</summary><div class="section-spec-facts">正在读取参数…</div></details><p><a class="inline" href="' +
+        '<details class="section-row" id="section-specs"><summary>查看分区段技术参数</summary><div class="section-spec-facts" data-panel-content></div></details><p><a class="inline" href="' +
         esc(r.parameterRef ? parameterLink(r.parameterRef) : "line-parameters.html?q=" + encodeURIComponent(r.name)) +
         '">查阅本站区段参数表</a></p>')
     ],
     ["stations", r.majorPassengerStationIds ? "主要客运站" : "沿线车站", stationList + (r.majorPassengerStationIds ? "" : routePointTable(r.extensions?.routePoints))],
     ["connections", "线路交会", relationContent(r) +
-      (r.connectorHubs?.length ? '<h3>所属枢纽</h3>' + r.connectorHubs.map(h =>
+      (hubs.size ? '<h3>相关枢纽</h3>' + [...hubs.values()].map(h =>
         '<p><a class="context-link" href="hubs.html?hub=' + encodeURIComponent(h.id) + '">' + esc(h.name) + '</a></p>').join('') : '') +
       (r.junctions?.length ? '<h3>沿线线路所</h3><div class="chips">' + r.junctions.map(j =>
         '<a class="context-link" href="' + junctionLink(j.id) + '">' + esc(j.name) + '</a>').join('') + '</div>' : '')],
@@ -634,15 +654,7 @@ async function article() {
     if (e.target === dialog) dialog.close();
   };
   addSectionParameters(r);
-  readData("catalog/passenger-network.json").then(data=>{
-    const related=data.items.filter(item=>item.lineId===r.id||item.members?.some(member=>member.lineId===r.id));
-    if(!related.length)return;
-    const label=new Map(data.groups.map(g=>[g.id,g.name]));
-    const host=q("#line-checklist");
-    host.innerHTML="<h3>客运清单中的线路与区段</h3>"+related.map(item=>
-      '<p><a class="inline" href="national.html?view=networks&amp;id='+encodeURIComponent(item.id)+'">'+esc(label.get(item.groupId))+" · "+esc(item.raw)+'</a></p>'
-    ).join("");
-  }).catch(()=>{});
+  addPassengerLinks(r.id);
   if (mapped) await drawArticleMap(r, selectedScope);
   const anchor = location.hash.slice(1) || (selectedScope && "section-" + selectedScope.sectionIds[0]);
   if (anchor) {

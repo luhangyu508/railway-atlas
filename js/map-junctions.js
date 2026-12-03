@@ -1,11 +1,12 @@
 "use strict";
-let junctionIndex = [], junctionLayer, focusedNode, junctionToOpen;
+let hubIndex = [], junctionIndex = [], junctionLayer, focusedNode, junctionToOpen;
 const visibleJunctions = new Map();
 function searchJunctions(term) {
   const host = q("#junction-hits");
   const results = term ? junctionIndex.filter(j => j.name.includes(term) || j.aliases?.includes(term)) : [];
-  host.hidden = !results.length;
-  host.innerHTML = results.slice(0,8).map(j => '<a class="junction-hit" href="' +
+  const hubs = term ? hubIndex.filter(h=>h.name.includes(term) || h.name.replace("铁路","").includes(term) || h.city === term) : [];
+  host.hidden = !results.length && !hubs.length;
+  host.innerHTML = hubs.slice(0,4).map(h=>'<a class="junction-hit" href="hubs.html?hub='+encodeURIComponent(h.id)+'">'+esc(h.name)+' · 枢纽地图</a>').join('') + results.slice(0,8).map(j => '<a class="junction-hit" href="' +
     (j.coordinate ? './?junction=' + encodeURIComponent(j.id) : junctionLink(j.id)) + '">' +
     esc(j.name) + ' · ' + (j.coordinate ? '地图定位' : '查看档案') + '</a>').join('');
 }
@@ -42,7 +43,9 @@ function drawJunctions() {
 }
 async function initJunctions() {
   if (registry.stats.junctions == null) return;
-  junctionIndex = (await atlasRead('junctions.json')).junctions;
+  const directory = await atlasRead('junctions.json');
+  junctionIndex = directory.junctions;
+  hubIndex = directory.hubs;
   junctionLayer = L.layerGroup().addTo(map);
   searchJunctions(q("#search").value.trim());
   const id = new URLSearchParams(location.search).get('junction');

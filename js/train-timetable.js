@@ -60,9 +60,9 @@ async function loadTrainTimetable(host, filters) {
     const attribution = '<details class="exp-sources"><summary>来源、日期与覆盖范围</summary><p class="spec-credit">' +
       '此版收录 ' + fmt(meta.trips) + ' 条车次时刻、' + fmt(meta.stops) + ' 条停站记录。' +
       '原版包含 ' + fmt(meta.sourceTrips) + ' 条车次，' + fmt(meta.heldForReview) + ' 条有待复核。' +
-      '发车日使用来源日历，实际调整以铁路公告为准。站序可用于查阅停靠站，所经铁路线和配属须另有依据。</p>' +
+      '发车日按来源日历，调整以铁路公告为准。</p>' +
       '<p class="spec-credit">时刻资料由 ' + esc(meta.author) + ' 发布，运行数据来自 ' + esc(meta.upstream) +
-      '。本站校验站序与时间，转换为分页索引和逐站时刻。' +
+      '。本站整理站序与时刻。' +
       '<a rel="noopener noreferrer" href="' + esc(meta.source) + '">原始发行版</a> · ' +
       '<a rel="license noopener noreferrer" href="' + esc(meta.licenseUrl) + '">' + esc(meta.license) + '</a></p></details>';
     const renumbering=meta.releaseDate==="2026-11-20" && (!filters.date || filters.date>="2026-11-25") ?
@@ -204,8 +204,8 @@ async function showTrainObservations(host, filters, queryLink) {
     }
     host.innerHTML = '<h3>动车组运用记录</h3><p class="spec-scope">Rail.re 历史观测，已收录 ' + fmt(all.length) +
       ' 条车组记录，覆盖 ' + fmt(numbers.length) + ' 个车次。核验于 ' + esc(data.checkedAt) + '。</p>' +
-      body + connections + '<p class="spec-credit">此处按来源的记录日期筛选。同一车次同一时刻出现多个车组时逐个列出。' +
-      '停站时刻按始发日查询，其他日期的车型、编组和配属须另行核实。' +
+      body + connections + '<p class="spec-credit">车型与车组按观测日列出，' +
+      '停站时刻按始发日查询。' +
       '<a class="inline" rel="noopener noreferrer" href="https://rail.re/links/">Rail.re 来源说明</a></p>';
   } catch (error) {
     console.error(error);

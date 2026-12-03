@@ -49,3 +49,20 @@
 @media(max-width:740px){#hub-list{max-height:12rem}}
 
 @media(max-width:740px){.selected-hub{display:flex;flex-direction:column;align-items:stretch}.selected-hub #hub-detail{order:-1}}
+#hub-map-panel {margin:1.2rem 0}
+.hub-map-tools,.hub-legend {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.hub-map-tools {justify-content:space-between;margin-bottom:.65rem}
+.hub-map-tools h3 {margin:0}
+.hub-map-tools label,.hub-legend {font-size:.84rem;color:var(--muted)}
+.hub-map-tools select {background:white;border:1px solid var(--rule);border-radius:.4rem;padding:.45rem;font:inherit;max-width:100%}
+#hub-map {height:clamp(330px,49vh,550px);border:1px solid var(--rule);border-radius:.65rem;background:#e5ede5;isolation:isolate;z-index:0}
+.hub-legend {margin:.65rem 0}
+.hub-legend span {display:inline-flex;align-items:center;gap:.35rem}
+.hub-legend i,.hub-pin i {display:inline-block}
+.connector-key {width:20px;height:4px;background:#ac561a}
+.station-key,.hub-stop i {border:2px solid #244b41;border-radius:50%;background:#fff}
+.junction-key,.hub-junction i {border:2px solid #934d13;background:#fff1c9;transform:rotate(45deg)}
+.station-key,.junction-key,.hub-pin i {width:10px;height:10px}
+.hub-pin {display:grid;place-items:center;border:none;background:none}
+#hub-map-route:empty {display:none}
+@media(max-width:600px){.hub-map-tools select{min-height:42px}}

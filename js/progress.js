@@ -95,7 +95,7 @@ atlasManifest().then(async (manifest) => {
   const data = await atlasRead(manifest.verification);
   const box = q("#verification");
   q("#verification-summary").textContent = data.checkedAt + " 核验 " + fmt(data.lines.length) + " 条线路，补入 " +
-    fmt(data.geometrySections) + " 个区段的实际轨迹。每条记录列出新增事实、依据和仍缺的资料。";
+    fmt(data.geometrySections) + " 个区段的轨迹。";
   q("#verification-lines").innerHTML = data.lines.map((row) =>
     '<a class="related-entry" href="' + recordLink(row.id) + '#verification"><b>' + esc(row.name) +
     '</b><small>' + esc(row.added[0]) + '</small></a>').join("");

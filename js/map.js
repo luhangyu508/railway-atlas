@@ -50,7 +50,7 @@ const maxFineCache = 192,
 let renderGeneration = 0,
   stationRecords,
   stationLoading,
-  overviewLoaded = false;
+  overviewRequest;
 const draw = L.canvas({ padding: 0.12, tolerance: 5 });
 const paths = L.layerGroup().addTo(map),
   ends = L.layerGroup().addTo(map),
@@ -393,10 +393,24 @@ function reportError(message) {
 function clearError() {
   q("#errors").hidden = true;
 }
+function loadOverview() {
+  return (overviewRequest ||= atlasRead("overview.geojson").then(overview => {
+    for (const feature of overview.features) coarseGeometry.set(feature.properties.sectionId, feature);
+    return true;
+  }).catch(() => {
+    overviewRequest = null;
+    return false;
+  }));
+}
 async function drawNetwork() {
-  if (!overviewLoaded) return;
-  const generation = ++renderGeneration,
-    needed = desiredSections(),
+  const generation = ++renderGeneration;
+  const loaded = await loadOverview();
+  if (generation !== renderGeneration) return;
+  if (!loaded) {
+    reportError("地图轨迹暂时无法加载，请平移地图重试。");
+    return;
+  }
+  const needed = desiredSections(),
     fineRequests = [];
   for (const [id, slot] of visible)
     if (!needed.has(id)) {
@@ -561,9 +575,14 @@ function focusRoute(r) {
     animate: false
   });
 }
+let endpointKey = "";
 function endPins() {
+  const nextKey = selected && active && q("#rail-on").checked
+    ? JSON.stringify([active, activeScope?.name, filters.status, ...enabledStates]) : "";
+  if (nextKey === endpointKey) return;
+  endpointKey = nextKey;
   ends.clearLayers();
-  if (!selected || !active || !q("#rail-on").checked) return;
+  if (!nextKey) return;
   const route = routesById.get(active);
   const refs = route.sections.filter(
     (s) => sectionInScope(route, s) && enabledStates.has(stateFor(s))
@@ -722,7 +741,7 @@ function closeCard(repaint = true) {
   activeScope = null;
   selected = false;
   q("#card").hidden = true;
-  ends.clearLayers();
+  endPins();
   if (["line","junction"].some(key=>new URL(location.href).searchParams.has(key))) locationLine(null);
   if (repaint) {
     renderList();
@@ -861,10 +880,7 @@ function startEvents() {
   map.on("moveend", scheduleDraw);
 }
 async function start() {
-  const overviewReady = atlasRead("overview.geojson").then(overview => {
-    for (const feature of overview.features) coarseGeometry.set(feature.properties.sectionId, feature);
-    overviewLoaded = true;
-  }, () => { overviewLoaded = false; });
+  const overviewReady = loadOverview();
   const [manifest, index, trunkCatalog] = await Promise.all([
     atlasManifest(), atlasIndex(), readData("catalog/passenger-trunks.json")
   ]);
@@ -923,8 +939,7 @@ async function start() {
   } else if (!initialQuery.has("junction") && !mobile.matches && matches.some(r => r.id === "r01")) showCard("r01", false);
   initJunctions().catch(() => reportError("枢纽节点暂时无法读取，请刷新重试。"));
   await overviewReady;
-  if (overviewLoaded) scheduleDraw();
-  else reportError("地图线路图形暂未载入，请刷新重试。");
+  scheduleDraw();
 }
 start().catch((e) => {
   console.error(e);

@@ -3,7 +3,8 @@ mountHeader("globe");
 async function hubs() {
   const params = new URLSearchParams(location.search), input = q("#hub-q");
   input.value = params.get("q") || "";
-  const [docs, cards] = await Promise.all([atlasRead("junctions.json"), atlasIndex()]);
+  const docs = await atlasRead("junctions.json");
+  const cards = docs.routes || await atlasIndex();
   const hubs = new Map(docs.hubs.map(h => [h.id, h]));
   const routes = new Map(cards.map(r => [r.id, r]));
   const nodes = new Map(docs.junctions.map(j => [j.id, j]));
@@ -37,15 +38,20 @@ async function hubs() {
       '<h3>关联线路</h3><div class="chips">'+node.lineIds.map(k=>link(recordLink(k),routes.get(k).name)).join('')+'</div>'+
       '<h3>资料与位置来源</h3>'+sourceList([...(node.sources||[]),...(node.coordinateSources||[])]);
   } else if(hub){
-    const stops=hub.stationIds?.length?(await atlasRead('network.json')).stations.filter(s=>hub.stationIds.includes(s.id)):[];
+    document.title = hub.name + ' · 中国铁路图鉴';
+    const manifest = await atlasManifest();
+    const data = manifest.hubMaps ? await atlasRead(manifest.hubMaps + encodeURIComponent(hub.id) + '.json') : null;
+    const stops = data ? data.stations : (await atlasRead('network.json')).stations.filter(s=>hub.stationIds.includes(s.id));
     const local=docs.junctions.filter(j=>j.hubId===hub.id);
     pane.innerHTML='<h2>'+esc(hub.name)+'</h2>'+
       (hub.notes?'<p>'+esc(hub.notes)+'</p>':'')+
+      (data ? '<section id="hub-map-panel" hidden><div class="hub-map-tools"><h3>枢纽地图</h3><label>定位线路 <select id="hub-map-choice"><option value="">全枢纽</option></select></label></div><div id="hub-map" aria-label="'+esc(hub.name)+'地图"></div><div class="hub-legend"><span><i class="connector-key"></i>联络线</span><span><i class="station-key"></i>车站</span><span><i class="junction-key"></i>线路所</span></div><p id="hub-map-route" aria-live="polite"></p></section>':'')+
       (hub.connectorLineIds?.length?'<h3>已收录联络线</h3><div class="chips">'+hub.connectorLineIds.map(k=>link(recordLink(k),routes.get(k).name)).join('')+'</div>':'')+
       (local.length?'<h3>已收录线路所</h3><div class="chips">'+local.map(j=>link(junctionLink(j.id),j.name)).join('')+'</div>':'')+
       (stops.length?'<h3>枢纽车站</h3><div class="chips">'+stops.map(s=>link(stationLink(s.id),s.name)).join('')+'</div>':'')+
-      '<h3>资料来源</h3>'+sourceList(hub.sources);
+      '<details><summary>资料来源</summary>'+sourceList(hub.sources)+'</details>';
+    if(data) drawHubMap(data, local);
   } else if(params.has('junction')||params.has('hub')) pane.innerHTML='<h2>未找到记录</h2><p>可通过名称查找已收录枢纽或线路所。</p>';
-  else pane.innerHTML='<h2>已收录联络线</h2><div class="related-list">'+connectors.map(r=>'<a class="related-entry" href="'+recordLink(r.id)+'"><b>'+esc(r.name)+'</b><small>'+esc([r.start,r.end].filter(Boolean).join(' — '))+'</small></a>').join('')+'</div>';
+  else pane.innerHTML='<h2>铁路枢纽</h2><div class="chips">'+docs.hubs.map(h=>link(hubLink(h.id),h.name)).join('')+'</div><h3>联络线</h3><div class="related-list">'+connectors.map(r=>'<a class="related-entry" href="'+recordLink(r.id)+'"><b>'+esc(r.name)+'</b><small>'+esc([r.start,r.end].filter(Boolean).join(' — '))+'</small></a>').join('')+'</div>';
 }
 hubs().catch(()=>{q("#hub-detail").textContent='枢纽资料暂时未能加载，请刷新重试。';});

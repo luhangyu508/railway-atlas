@@ -87,18 +87,33 @@ function atlasManifest() {
     }
     Object.assign(statusLabels, manifest.statuses);
     return manifest;
+  }).catch(error => {
+    manifestRequest = null;
+    throw error;
   }));
 }
 let manifestRequest, indexRequest;
+const failedReleaseUrls = new Set();
 async function atlasRead(path) {
   const manifest = await atlasManifest();
-  const response = await fetch(manifest.base + path, { cache: "force-cache" });
-  if (!response.ok)
-    throw Object.assign(Error(path + " " + response.status), { status: response.status });
-  return response.json();
+  const url = manifest.base + path;
+  try {
+    const response = await fetch(url, { cache: failedReleaseUrls.has(url) ? "reload" : "force-cache" });
+    if (!response.ok)
+      throw Object.assign(Error(path + " " + response.status), { status: response.status });
+    const data = await response.json();
+    failedReleaseUrls.delete(url);
+    return data;
+  } catch (error) {
+    failedReleaseUrls.add(url);
+    throw error;
+  }
 }
 function atlasIndex() {
-  return (indexRequest ||= atlasRead("index.json"));
+  return (indexRequest ||= atlasRead("index.json").catch(error => {
+    indexRequest = null;
+    throw error;
+  }));
 }
 function junctionLink(id) {
   return "hubs.html?junction=" + encodeURIComponent(id);
@@ -221,8 +236,8 @@ const esc = (s) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
 async function readData(path) {
-  const mutable = path.startsWith("catalog/") || /(?:^|\/)manifest\.json$/.test(path);
-  const res = await fetch("data/" + path, { cache: mutable ? "no-cache" : "default" });
+  const entry = !path.includes("/") || path.startsWith("catalog/") || /\/(?:index|manifest|observations)\.json$/.test(path);
+  const res = await fetch("data/" + path, { cache: entry ? "no-cache" : "default" });
   if (!res.ok) throw Error(path + " " + res.status);
   return res.json();
 }
