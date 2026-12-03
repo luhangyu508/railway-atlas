@@ -3,7 +3,18 @@ q("#search-icon").innerHTML = icon("search", 16);
 
 async function openCatalog() {
   const params = new URLSearchParams(location.search);
-  q("#catalog-search").value = params.get("q") || "";
+  const search = q("#catalog-search");
+  search.value = params.get("q") || "";
+  const searchLinks = Array.from(document.querySelectorAll(".catalog-more a[id]"), link =>
+    [link, link.getAttribute("href")]);
+  function updateSearchLinks() {
+    const term = search.value.trim();
+    const suffix = term ? "?q=" + encodeURIComponent(term) : "";
+    for (const [link, page] of searchLinks) link.href = page + suffix;
+  }
+  updateSearchLinks();
+  search.addEventListener("input", updateSearchLinks);
+  q("#catalog-options").addEventListener("reset", () => requestAnimationFrame(updateSearchLinks));
   const [rows, manifest, trunks] = await Promise.all([
     atlasIndex(), atlasManifest(), readData("catalog/passenger-trunks.json").catch(() => ({ lines: [] }))
   ]);
@@ -60,13 +71,7 @@ async function openCatalog() {
   }));
   const mainlinesFirst = [...indexed].sort((a, b) => catalogRank(a.row) - catalogRank(b.row));
   function draw() {
-    const term = q("#catalog-search").value.trim().toLocaleLowerCase();
-    q("#catalog-national").href = "national.html" + (term ? "?q=" + encodeURIComponent(term) : "");
-    q("#catalog-track").href = "tracks.html" + (term ? "?q=" + encodeURIComponent(term) : "");
-    q("#catalog-ticket").href = "station-names.html" + (term ? "?q=" + encodeURIComponent(term) : "");
-    const connectorLink = q("#catalog-connectors");
-    if (connectorLink) connectorLink.href = "connector-review.html" + (term ? "?q=" + encodeURIComponent(term) : "");
-    q("#catalog-reference").href = "line-parameters.html?q=" + encodeURIComponent(term);
+    const term = search.value.trim().toLocaleLowerCase();
     const history = q("#history-only").checked;
     const matches = (term ? indexed : mainlinesFirst).filter(
       ({ row, text }) =>
