@@ -1,0 +1,53 @@
+{
+  "name": "温岭",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556352",
+  "stationCoordinate": [
+    121.3208306,
+    28.4821963
+  ],
+  "throughName": "杭深线",
+  "siding": {
+    "id": 1227717800,
+    "version": 2,
+    "nodes": [
+      11384945320,
+      11384945321,
+      11384945322,
+      11384945323,
+      11384945324
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 317327471,
+      "version": 21,
+      "nodes": [
+        13069194326,
+        11384945320,
+        11384945324,
+        11384945330,
+        604278261
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "杭深线",
+        "name:zh": "杭深线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    11384945320,
+    11384945324
+  ],
+  "distanceMetres": {
+    "toSiding": 31,
+    "toThrough": 37
+  }
+}

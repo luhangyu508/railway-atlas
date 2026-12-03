@@ -1,0 +1,56 @@
+{
+  "name": "永川东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95552188",
+  "stationCoordinate": [
+    105.9460461,
+    29.3743485
+  ],
+  "throughName": "成渝高速线",
+  "siding": {
+    "id": 1468274824,
+    "version": 2,
+    "nodes": [
+      13524449505,
+      13466543036,
+      13466543035,
+      13466543025,
+      13466543024,
+      13466543053,
+      13466543051,
+      13524449506
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1474194683,
+      "version": 5,
+      "nodes": [
+        13524449588,
+        13574484328,
+        13524449506,
+        13524449505,
+        13524449504,
+        13524449587
+      ],
+      "snapshot": "2026-12-03T14:30:11Z",
+      "tags": {
+        "railway": "rail",
+        "name": "成渝高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    13524449505,
+    13524449506
+  ],
+  "distanceMetres": {
+    "toSiding": 48,
+    "toThrough": 67
+  }
+}

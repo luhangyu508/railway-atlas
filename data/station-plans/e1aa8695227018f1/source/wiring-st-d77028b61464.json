@@ -1,0 +1,58 @@
+{
+  "name": "宾阳",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95227949",
+  "stationCoordinate": [
+    109.0879476,
+    23.2195315
+  ],
+  "throughName": "柳南客专线",
+  "siding": {
+    "id": 1256014948,
+    "version": 3,
+    "nodes": [
+      4804713141,
+      11676653669,
+      11676653675,
+      11676653676
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 555399207,
+      "version": 10,
+      "nodes": [
+        6765173461,
+        3677188434,
+        4804713140,
+        11676621965,
+        4804713141,
+        7747187776,
+        11676653676,
+        4804713142,
+        11676621956,
+        11676621955,
+        4804713143
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "柳南客专线",
+        "name:zh": "柳南客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    4804713141,
+    11676653676
+  ],
+  "distanceMetres": {
+    "toSiding": 6,
+    "toThrough": 11
+  }
+}

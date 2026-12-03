@@ -80,3 +80,13 @@ atlasManifest().then(async (manifest) => {
     '</b><small>' + esc(row.added[0]) + '</small></a>').join("");
   box.hidden = false;
 }).catch(() => {});
+
+readData("station-plans/manifest.json").then(manifest => {
+  if (!manifest.views) return;
+  const counts = manifest.views;
+  q("#station-coverage-count").textContent = "已核对 " + fmt(manifest.stations) + " 座车站。配线图覆盖 " +
+    fmt(counts.wiringSections) + " 站，站台与股道资料覆盖 " + fmt(counts.platformSections) +
+    " 站，轨道平面图覆盖 " + fmt(counts.trackMaps) + " 站。另有 " + fmt(counts.constructionOnly) + " 站仅收录在建线位图，" + fmt(counts.siteOnly) + " 站仅有预留站址附近的线路。";
+  q("#station-ledger").href = "data/station-plans/" + manifest.version + "/station-views.csv";
+  q("#station-coverage").hidden = false;
+}).catch(() => {});

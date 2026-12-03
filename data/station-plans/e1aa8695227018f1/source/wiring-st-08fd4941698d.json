@@ -1,0 +1,53 @@
+{
+  "name": "北票",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=87152964",
+  "stationCoordinate": [
+    120.7836055,
+    41.7664385
+  ],
+  "throughName": "京哈高速线",
+  "siding": {
+    "id": 668469472,
+    "version": 2,
+    "nodes": [
+      6259946899,
+      6259946900,
+      6259946901,
+      6259946902
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 668469471,
+      "version": 8,
+      "nodes": [
+        6259946896,
+        6259946898,
+        6259946899,
+        6259946897,
+        6259946902,
+        6259946887
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "京哈高速线",
+        "name:zh": "京哈高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    6259946899,
+    6259946902
+  ],
+  "distanceMetres": {
+    "toSiding": 45,
+    "toThrough": 51
+  }
+}

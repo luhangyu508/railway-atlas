@@ -37,7 +37,7 @@ async function station() {
     lines.length +
     " 条线路</p>" + (stop.aliases?.length ? '<p>曾用名或别名 · ' + esc(stop.aliases.join('、')) + '</p>' : '') +
     (stop.intro ? '<p class="about-intro">' + esc(stop.intro) + '</p>' : '') +
-    '<section class="about-block" id="station-plans"><h2>站场配线图</h2><div class="station-plan-content"><p>正在加载本站图件…</p></div></section>' +
+    '<section class="about-block" id="station-plans"><h2>车站图件</h2><div class="station-plan-content"><p>正在加载本站图件…</p></div></section>' +
     '<section class="about-block"><h2>本站关联线路</h2><div class="related-list">' +
     lines
       .map((r) =>
@@ -73,11 +73,13 @@ async function station() {
     '">从本站探索铁路旅行</a></section>';
   if (location.hash === "#station-plans") q("#station-plans").scrollIntoView();
   const verified = await showStationPlans(stop);
-  const point = pos || verified?.coordinate;
+  const usePlanPoint = Boolean(verified?.preferForStationPlan);
+  const point = usePlanPoint ? verified.coordinate : pos || verified?.coordinate;
   const sourceMatches = verified?.coordinate && point &&
     point.every((value, i) => Math.abs(value - verified.coordinate[i]) < 0.0002);
   q("#station-position").innerHTML = point
-    ? '<div class="station-map" id="station-map"></div><p class="subtle-note">WGS84 · ' +
+    ? '<div class="station-map" id="station-map"></div><p class="subtle-note">' +
+      (usePlanPoint ? '站场图参考位置 · ' : '') + 'WGS84 · ' +
       point.map(v => Number(v).toFixed(5)).join(", ") +
       (sourceMatches ? ' · ' + sourceLink({title:"站位来源",url:verified.url}) : '') + '</p>'
     : '<p>车站坐标待补充。</p>';

@@ -1,0 +1,52 @@
+{
+  "name": "北滩",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=90589651",
+  "stationCoordinate": [
+    104.8651534,
+    37.0536951
+  ],
+  "throughName": "银兰高速线",
+  "siding": {
+    "id": 1363656668,
+    "version": 1,
+    "nodes": [
+      12626324411,
+      12626324410,
+      12626324412,
+      11283328845
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 814621981,
+      "version": 8,
+      "nodes": [
+        7609470738,
+        11283328845,
+        7609470741,
+        10204433891,
+        12626324411,
+        7609470740
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "银兰高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    12626324411,
+    11283328845
+  ],
+  "distanceMetres": {
+    "toSiding": 5,
+    "toThrough": 1
+  }
+}

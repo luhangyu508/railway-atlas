@@ -305,7 +305,7 @@ function stationContent(r) {
     const details = [s.passengerStatus === "notOpen" ? "暂未开放客运。" : null, roster.notes?.[s.name], r.stations.find((item) => item.name === s.name)?.text].filter(Boolean);
     return '<li><a href="' + stationLink(s.id) + '">' + esc(s.name) + '</a> ' +
       '<a class="station-diagram-link" href="' + stationLink(s.id) + '#station-plans" aria-label="' +
-      esc(stationLabel(s.name)) + '配线图">配线图</a>' +
+      esc(stationLabel(s.name)) + '车站图件">车站图件</a>' +
       [...new Set(details)].map((detail) => '<p>' + esc(detail) + '</p>').join('') + '</li>';
   };
   const stationList = stops => '<ol class="station-sequence">' + stops.map(stationRow).join('') + '</ol>';

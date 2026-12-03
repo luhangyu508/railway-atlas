@@ -1,0 +1,57 @@
+{
+  "name": "彰武",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=94979846",
+  "stationCoordinate": [
+    122.5232289,
+    42.3848273
+  ],
+  "throughName": "新通客专线",
+  "siding": {
+    "id": 1481764577,
+    "version": 1,
+    "nodes": [
+      13589671537,
+      13589671536,
+      13589671535,
+      13589671534
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1026702089,
+      "version": 3,
+      "nodes": [
+        6251454478,
+        6251454477,
+        6251454476,
+        6251454475,
+        6251454474,
+        13589671537,
+        6251454473,
+        13589671534,
+        6251454472,
+        6251454471
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "新通客专线",
+        "name:zh": "新通客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    13589671537,
+    13589671534
+  ],
+  "distanceMetres": {
+    "toSiding": 35,
+    "toThrough": 41
+  }
+}

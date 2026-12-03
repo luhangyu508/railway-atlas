@@ -1,0 +1,57 @@
+{
+  "name": "陇南",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95368441",
+  "stationCoordinate": [
+    104.9569401,
+    33.377143
+  ],
+  "throughName": "兰渝线",
+  "siding": {
+    "id": 463070575,
+    "version": 2,
+    "nodes": [
+      4583849086,
+      4583849087,
+      4583849069,
+      4583849088,
+      4583849089,
+      4583849090,
+      4583849114
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 463070579,
+      "version": 8,
+      "nodes": [
+        3091904026,
+        4583849114,
+        14359027548,
+        4583849115,
+        4583849118,
+        4583849086,
+        3091904042
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "兰渝线",
+        "name:zh": "兰渝线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    4583849086,
+    4583849114
+  ],
+  "distanceMetres": {
+    "toSiding": 54,
+    "toThrough": 61
+  }
+}

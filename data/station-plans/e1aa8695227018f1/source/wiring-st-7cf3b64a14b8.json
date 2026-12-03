@@ -1,0 +1,55 @@
+{
+  "name": "营口东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95555932",
+  "stationCoordinate": [
+    122.4233576,
+    40.6235784
+  ],
+  "throughName": "沈大高速线",
+  "siding": {
+    "id": 1047165561,
+    "version": 2,
+    "nodes": [
+      9629227818,
+      9629227819,
+      9629227826,
+      9629227825,
+      9629227822,
+      13965899306
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 325523471,
+      "version": 14,
+      "nodes": [
+        3321709228,
+        13965899312,
+        13965899306,
+        9629227818,
+        13965899310,
+        3321709229
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "沈大高速线",
+        "name:zh": "沈大高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    9629227818,
+    13965899306
+  ],
+  "distanceMetres": {
+    "toSiding": 38,
+    "toThrough": 44
+  }
+}

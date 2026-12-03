@@ -1,0 +1,56 @@
+{
+  "name": "太谷东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556142",
+  "stationCoordinate": [
+    112.6205968,
+    37.4524363
+  ],
+  "throughName": "郑太客专线",
+  "siding": {
+    "id": 1473434010,
+    "version": 3,
+    "nodes": [
+      13517879234,
+      13517879235,
+      13517835460,
+      13517835461,
+      13517879236,
+      13517879237
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1473434006,
+      "version": 2,
+      "nodes": [
+        13517879230,
+        13517879242,
+        13517879237,
+        13517879234,
+        13517879233,
+        13517879228,
+        13517879227
+      ],
+      "snapshot": "2026-12-03T14:30:11Z",
+      "tags": {
+        "railway": "rail",
+        "name": "郑太客专线",
+        "name:zh": "郑太客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    13517879234,
+    13517879237
+  ],
+  "distanceMetres": {
+    "toSiding": 29,
+    "toThrough": 35
+  }
+}

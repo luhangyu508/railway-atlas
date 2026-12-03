@@ -1,0 +1,55 @@
+{
+  "name": "邓州东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=94650559",
+  "stationCoordinate": [
+    112.2606182,
+    32.598457
+  ],
+  "throughName": "郑渝高速线",
+  "siding": {
+    "id": 1246777039,
+    "version": 2,
+    "nodes": [
+      11590953848,
+      11590953858,
+      11590953859,
+      11590953860,
+      11590953861,
+      11590953850
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1246777035,
+      "version": 3,
+      "nodes": [
+        11590953844,
+        11590953846,
+        11590953848,
+        11590953850,
+        11590953852,
+        11590953845
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "郑渝高速线",
+        "name:zh": "郑渝高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    11590953848,
+    11590953850
+  ],
+  "distanceMetres": {
+    "toSiding": 55,
+    "toThrough": 62
+  }
+}

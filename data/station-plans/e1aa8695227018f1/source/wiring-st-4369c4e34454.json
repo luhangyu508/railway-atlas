@@ -1,0 +1,57 @@
+{
+  "name": "平川西",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95387153",
+  "stationCoordinate": [
+    104.7265192,
+    36.7601425
+  ],
+  "throughName": "银兰高速线",
+  "siding": {
+    "id": 1153191105,
+    "version": 1,
+    "nodes": [
+      10725389946,
+      10725389947,
+      10725389948,
+      10725389949,
+      10725389950,
+      10725389951,
+      10725389968
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 814676588,
+      "version": 7,
+      "nodes": [
+        11283328776,
+        10725389968,
+        11283285936,
+        10725389972,
+        7609920785,
+        10725389966,
+        10725389946,
+        6223193298
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "银兰高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    10725389946,
+    10725389968
+  ],
+  "distanceMetres": {
+    "toSiding": 73,
+    "toThrough": 51
+  }
+}

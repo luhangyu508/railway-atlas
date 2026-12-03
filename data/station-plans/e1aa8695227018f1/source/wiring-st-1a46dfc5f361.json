@@ -1,0 +1,53 @@
+{
+  "name": "海东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95552932",
+  "stationCoordinate": [
+    102.3894952,
+    36.4675999
+  ],
+  "throughName": "兰新客专线",
+  "siding": {
+    "id": 1293711291,
+    "version": 1,
+    "nodes": [
+      11992523547,
+      11992523546,
+      11992523545,
+      11992523544
+    ],
+    "snapshot": "2026-07-24T11:04:51Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1293711412,
+      "version": 4,
+      "nodes": [
+        11992542974,
+        11992542880,
+        11992523544,
+        11992542881,
+        11992523547,
+        11992542984
+      ],
+      "snapshot": "2026-07-24T11:04:51Z",
+      "tags": {
+        "railway": "rail",
+        "name": "兰新客专线",
+        "name:zh": "兰新客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    11992523547,
+    11992523544
+  ],
+  "distanceMetres": {
+    "toSiding": 57,
+    "toThrough": 49
+  }
+}

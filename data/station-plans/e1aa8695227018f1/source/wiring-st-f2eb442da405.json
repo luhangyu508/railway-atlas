@@ -1,0 +1,56 @@
+{
+  "name": "阳新",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=94787231",
+  "stationCoordinate": [
+    115.1746628,
+    29.8621677
+  ],
+  "throughName": "武九客专线",
+  "siding": {
+    "id": 1068918057,
+    "version": 2,
+    "nodes": [
+      9812052613,
+      9812058025,
+      12145667023,
+      9812052614,
+      9812052615,
+      9812058017,
+      9812052616
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1068915054,
+      "version": 4,
+      "nodes": [
+        9812030098,
+        9812052609,
+        9812052612,
+        9812052613,
+        9812052607,
+        9812052616,
+        9812052608
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "武九客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    9812052613,
+    9812052616
+  ],
+  "distanceMetres": {
+    "toSiding": 75,
+    "toThrough": 80
+  }
+}

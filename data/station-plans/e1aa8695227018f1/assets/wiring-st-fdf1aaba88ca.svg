@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="248" viewBox="0 0 760 248">
+<title>平遥古城站局部配线示意</title><desc>一条侧线两端接入同一通过股道。图示未按地理比例绘制。</desc>
+<rect width="760" height="248" fill="#f7faf8"/>
+<g font-family="system-ui,sans-serif" fill="#193d36"><text x="36" y="43" font-size="25" font-weight="650">平遥古城站</text>
+<text x="36" y="73" font-size="17">大西高速线 · 局部配线</text></g>
+<path d="M45 163 H715" stroke="#315d6a" fill="none" stroke-width="6" stroke-linecap="round"/>
+<path d="M150 163 L209 121 H551 L610 163" stroke="#a45219" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#fff" stroke="#315d6a" stroke-width="3"><circle cx="150" cy="163" r="6"/><circle cx="610" cy="163" r="6"/></g>
+<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="16"><text x="380" y="113" fill="#783a0e">侧线</text><text x="380" y="193" fill="#315d6a">通过股道</text></g>
+<text x="36" y="226" font-family="system-ui,sans-serif" font-size="13" fill="#51635f">图中仅绘这一组连接，未按地理比例绘制。 © OpenStreetMap 贡献者</text></svg>
