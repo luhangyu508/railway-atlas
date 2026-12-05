@@ -84,14 +84,21 @@ function mountSearchPicker(input, list, onSelect) {
     input.setAttribute("aria-activedescendant", row.id);
     row.scrollIntoView({block:"nearest"});
   });
-  root.addEventListener("focusout", e => { if (!root.contains(e.relatedTarget)) close(); });
+  root.addEventListener("focusout", e => { if (e.relatedTarget && !root.contains(e.relatedTarget)) close(); });
   document.addEventListener("pointerdown", e => { if (!root.contains(e.target)) close(); });
-  return (options) => { items = options; if (!list.hidden) paint(); };
+  return {close, setOptions(options) { items = options; if (!list.hidden) paint(); }};
 }
+const allocationBureauAliases = {
+  哈局:"哈尔滨", 沈局:"沈阳", 京局:"北京", 太局:"太原", 呼局:"呼和浩特", 郑局:"郑州",
+  武局:"武汉", 西局:"西安", 济局:"济南", 上局:"上海", 南局:"南昌", 广铁:"广州",
+  宁局:"南宁", 成局:"成都", 昆局:"昆明", 兰局:"兰州", 乌局:"乌鲁木齐"
+};
 function allocationKey(value) {
-  return String(value || "").toLowerCase().replace(/[\s－–—-]/g, "")
+  const key = String(value || "").normalize("NFKC").trim().toLowerCase().replace(/[\s_–—-]/g, "")
     .replace(/中国铁路(?=[\u4e00-\u9fff]+局集团)/g, "")
-    .replace(/局集团有限公司/g, "局集团").replace(/动车运用所/g, "动车所");
+    .replace(/铁路局(?:集团)?|局集团有限公司/g, "局集团").replace(/动车运用所/g, "动车所")
+    .replace(/^chr(?=\d)/, "crh").replace(/^crh(?=[34]00)/, "cr");
+  return Object.prototype.hasOwnProperty.call(allocationBureauAliases, key) ? allocationBureauAliases[key] + "局集团" : key;
 }
 function workshopName(value) {
   if (!value || value === "不适用") return "";
@@ -103,7 +110,7 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
   const labels = { model: "车型", serial: "车号", unit: "单位", manufacturer: "厂家" };
   wrap.innerHTML = `
     <h3>车组配属资料</h3>
-    <div class="fleet-filter">
+    <form class="fleet-filter" role="search" aria-label="查询车组配属">
       <label class="exp-field">筛选范围
         <select id="unit-field"><option value="all">全部</option>${Object.entries(labels)
           .map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}</select>
@@ -111,11 +118,12 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
       <div class="exp-field">
         <label for="unit-filter">选择或输入关键词</label>
         <div class="search-picker">
-          <input id="unit-filter" type="search" placeholder="选择或输入车型、车号、单位或厂家">
+          <input id="unit-filter" type="search" enterkeyhint="search" autocapitalize="characters" spellcheck="false" placeholder="如 2190、CR300AF 或广铁">
           <div id="unit-options" class="search-options" role="listbox" aria-label="配属筛选候选" hidden></div>
         </div>
       </div>
-    </div>
+      <button type="submit" class="exp-submit">查询</button>
+    </form>
     <p id="unit-count" role="status">正在读取站内配属资料…</p>
     <div id="units"></div><div class="exp-actions" id="unit-pages"></div>`;
   host.replaceChildren(wrap);
@@ -123,6 +131,8 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
   const filter = select("#unit-filter");
   const field = select("#unit-field");
   const list = select("#unit-options");
+  const form = select(".fleet-filter");
+  form.onsubmit = event => event.preventDefault();
   filter.value = initial || "";
   if (options.kind) field.value = options.kind === "workshop" ? "unit" : options.kind;
   try {
@@ -155,40 +165,41 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
       index("manufacturer", r.manufacturer, r);
     }
     function coversSerial(row, serial) {
-      return row.serial === serial || (
-        row.serialStart?.length === serial.length && row.serialEnd?.length === serial.length &&
-        row.serialStart <= serial && serial <= row.serialEnd
-      );
+      if (!/^\d{1,5}$/.test(serial)) return false;
+      const width = (row.serial || row.serialStart || "").length;
+      if (!width || serial.length > width) return false;
+      const candidate = serial.padStart(width, "0");
+      return row.serial === candidate || (row.serialStart && row.serialEnd &&
+        row.serialStart <= candidate && candidate <= row.serialEnd);
     }
     function matchesTerm(kind, entry, term) {
       if (kind === "serial") {
         const row = entry.rows.values().next().value;
         const prefix = norm(row.model);
         const serial = prefix && term.startsWith(prefix) ? term.slice(prefix.length) : term;
-        if (/^\d{4,5}$/.test(serial)) {
-          return coversSerial(row, serial);
-        }
+        if (/^\d{1,5}$/.test(serial)) return coversSerial(row, serial);
       }
       for (const key of entry.keys) if (key.includes(term)) return true;
       return false;
     }
     let selected = null;
-    if (options.exact && options.kind && initial) {
+    if (options.exact && options.kind && initial && filter.value === initial) {
       const key = norm(initial);
       const direct = [...groups[field.value].values()].find((entry) => entry.keys.has(key));
       if (direct) {
         selected = direct;
-      } else {
-        const rows = options.kind === "unit" ? records.filter((r) =>
+      } else if (options.kind === "unit") {
+        const rows = records.filter((r) =>
           norm([r.bureau || r.operator, r.depot, workshopName(r.workshop)].filter(Boolean).join("")).includes(key)
-        ) : [];
-        selected = { kind: field.value, value: initial, rows: new Set(rows) };
+        );
+        if (rows.length) selected = { kind: field.value, value: initial, rows: new Set(rows) };
       }
     }
     let matches = records;
-    const setOptions = mountSearchPicker(filter, list, entry => {
+    const picker = mountSearchPicker(filter, list, entry => {
       selected = entry;
       updateFilter(true);
+      if (matchMedia("(pointer: coarse)").matches) filter.blur();
     });
     function updateFilter(reflectUrl = false) {
       const term = norm(filter.value);
@@ -196,6 +207,7 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
       const suggestions = [];
       for (const [kind, entries] of Object.entries(groups)) {
         if (field.value !== "all" && field.value !== kind) continue;
+        if (!selected && field.value === "all" && /^\d{1,5}$/.test(term) && kind !== "serial") continue;
         for (const entry of entries.values()) {
           if (!selected && term && !matchesTerm(kind, entry, term)) continue;
           if (!selected && term) for (const row of entry.rows) results.add(row);
@@ -203,7 +215,7 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
           suggestions.push(entry);
         }
       }
-      setOptions(suggestions);
+      picker.setOptions(suggestions);
       if (selected) {
         const sample = selected.rows.values().next().value;
         matches = selected.kind === "serial" && sample?.serial
@@ -239,11 +251,17 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
         " 条，符合条件 " +
         fmt(matches.length) +
         " 条。区间与单车按原资料分别列出。";
+      const typedKey = norm(filter.value);
       select("#units").innerHTML = matches.length
         ? matches
             .slice(page * size, (page + 1) * size)
             .map((r) => {
               const linked = (r.sourceIds || []).map((id) => sources.get(id)).filter(Boolean);
+              const suffix = typedKey.startsWith(norm(r.model)) ? typedKey.slice(norm(r.model).length) : typedKey;
+              const serial = r.serial || (coversSerial(r, suffix) ? suffix.padStart(r.serialStart.length, "0") : "");
+              const operationLink = serial && r.model
+                ? '<p><a class="exp-link" href="explore.html?tab=operations&amp;q=' +
+                  encodeURIComponent(r.model + "-" + serial) + '">查该车组运用记录</a></p>' : "";
               const facts = [
                 ["配属路局", r.bureau],
                 ["其他运营单位", r.operator],
@@ -288,7 +306,7 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
                 esc(r.scope || "") +
                 '</p><p class="spec-credit">' +
                 sourceBlock +
-                "</p></details>"
+                "</p>" + operationLink + "</details>"
               );
             })
             .join("")
@@ -314,6 +332,12 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
       selected = null;
       updateFilter(true);
     };
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      updateFilter(true);
+      picker.close();
+      if (matchMedia("(pointer: coarse)").matches) filter.blur();
+    };
     field.onchange = () => {
       if (selected) filter.value = "";
       selected = null;
@@ -326,8 +350,14 @@ async function loadFleetTable(host, initial, date, model, options = {}) {
         render();
       }
     };
-    updateFilter();
+    updateFilter(filter.value !== (initial || ""));
   } catch {
-    select("#unit-count").textContent = "暂时无法读取配属资料，请刷新重试。";
+    select("#unit-count").textContent = "配属资料加载失败。";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "exp-link";
+    retry.textContent = "重新加载配属资料";
+    retry.onclick = () => loadFleetTable(host, filter.value, date, model, options);
+    select("#units").replaceChildren(retry);
   }
 }

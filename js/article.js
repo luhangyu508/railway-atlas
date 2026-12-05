@@ -475,7 +475,7 @@ function addPassengerLinks(lineId) {
       item.members?.some(member => member.lineId === lineId));
     const groups = new Map(data.groups.map(group => [group.id, group.name]));
     content.innerHTML = related.length ? related.map(item =>
-      '<p><a class="inline" href="national.html?view=networks&amp;id=' + encodeURIComponent(item.id) +
+      '<p><a class="inline" href="railway-directory.html?view=networks&amp;id=' + encodeURIComponent(item.id) +
       '">' + esc(groups.get(item.groupId)) + ' · ' + esc(item.raw) + '</a></p>'
     ).join("") : note("暂无关联清单。");
   });

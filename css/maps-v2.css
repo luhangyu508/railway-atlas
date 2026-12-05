@@ -266,3 +266,5 @@
   font-weight: 600;
 }
 .junction-hit { display:block; padding:.65rem .9rem; color:#784d21; font-weight:600; border-bottom:1px solid var(--rule) }
+
+.map-legend .construction-symbol { height: 0; background: none; border-top: 3px dashed #a45d42; }

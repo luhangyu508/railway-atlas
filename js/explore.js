@@ -39,14 +39,14 @@ function addPageJump(pager, page, pages, goToPage) {
     history.replaceState(history.state, "", canonical);
     params.set("tab", "operations");
   }
-  const tab = Object.hasOwn(modes, params.get("tab")) ? params.get("tab") : "services";
+  const tab = Object.prototype.hasOwnProperty.call(modes, params.get("tab")) ? params.get("tab") : "services";
   const term = (params.get("q") || "").trim();
   const date = params.get("date") || "";
   const selectedLine = params.get("line") || "";
   const selectedModel = params.get("model") || "";
   let records;
-  let lines;
-  let models;
+  let lines = new Map();
+  let models = new Map();
   function url(options) {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(options)) {
@@ -398,11 +398,15 @@ function addPageJump(pager, page, pages, goToPage) {
       "</article>"
     );
   }
-  function showAllocations() {
+  async function showAllocations() {
     const kind = ["model", "unit", "workshop", "manufacturer", "serial"].includes(params.get("allocationKind")) ? params.get("allocationKind") : "";
-    const scopedModel = models.get(selectedModel)?.name || selectedModel;
-    controls("按车组号、车型、单位或厂家筛选配属资料。");
+    const description = "按车组号、车型、单位或厂家筛选配属资料。";
+    controls(description);
+    let currentKeyword = term, currentCategory = kind;
     function showReports(keyword, category) {
+      currentKeyword = keyword;
+      currentCategory = category;
+      if (!records) return;
       const key = allocationKey(category === "workshop" ? workshopName(keyword) : keyword);
       const matches = records.allocations.filter(a => {
         if ((selectedModel && a.modelId !== selectedModel) || (selectedLine && !a.lineIds?.includes(selectedLine)) ||
@@ -418,10 +422,20 @@ function addPageJump(pager, page, pages, goToPage) {
       pageOf(matches, allocationCard, "条配属记录", "该条件下暂无配属报道。");
       q("#explore-results .exp-collection-head span").textContent = "有日期的配属报道";
     }
-    showReports(term, kind);
-    return loadFleetTable(q("#parameter-workspace"), term, date, scopedModel, {
+    const fleet = loadFleetTable(q("#parameter-workspace"), term, date, selectedModel, {
       kind, line: selectedLine, exact: params.get("match") !== "contains", onFilter: showReports
     });
+    try {
+      const [catalog, serviceData] = await Promise.all([atlasIndex(), atlasRead("services.json")]);
+      records = serviceData;
+      lines = new Map(catalog.map(r => [r.id, r]));
+      models = new Map(records.models.map(m => [m.id, m]));
+      controls(description);
+      showReports(currentKeyword, currentCategory);
+    } catch {
+      q("#explore-results").textContent = "有日期的配属报道暂时无法加载。";
+    }
+    await fleet;
   }
   q("#mode-nav").innerHTML = Object.entries(modes)
     .map(
@@ -439,14 +453,14 @@ function addPageJump(pager, page, pages, goToPage) {
   document.title = modes[tab][0] + " · 中国铁路图鉴";
   async function load() {
     if (tab === "operations") return showRailOperations(q("#inquiry"), q("#explore-results"), params);
+    if (tab === "allocations") return showAllocations();
     const [catalog, serviceData] = await Promise.all([atlasIndex(), atlasRead("services.json")]);
     records = serviceData;
     lines = new Map(catalog.map((r) => [r.id, r]));
     models = new Map(records.models.map((m) => [m.id, m]));
     const actions = {
       services: showServices,
-      models: showModels,
-      allocations: showAllocations
+      models: showModels
     };
     await actions[tab]();
   }

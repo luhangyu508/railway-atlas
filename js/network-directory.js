@@ -68,11 +68,11 @@ function showNetworkDetail(row,focus) {
     if(row.sectionOnly){query.set("section",row.parameterSectionName);query.set("scope",row.parameterSectionScope||"");}
     links.push(siteLink("line-parameters.html?"+query,"查看技术参数"));
   }
-  if(row.publicId)links.push(siteLink("national.html?view=facts&id="+encodeURIComponent(row.publicId),"公开线路资料"));
+  if(row.publicId)links.push(siteLink("railway-directory.html?view=facts&id="+encodeURIComponent(row.publicId),"公开线路资料"));
   const measurements=(row.facts||[]).map(f=>[f.label,f.value]);
   const sideRows=(row.id.startsWith("ck-")?directoryData.checklist.items:networkRows).filter(r=>r.id!==row.id&&(
     (row.lineId&&row.lineId===r.lineId)||r.name===row.name));
-  const similar=sideRows.map(r=>siteLink("national.html?view="+(r.id.startsWith("ck-")?"checklist&state=any":"networks")+"&id="+encodeURIComponent(r.id),
+  const similar=sideRows.map(r=>siteLink("railway-directory.html?view="+(r.id.startsWith("ck-")?"checklist&state=any":"networks")+"&id="+encodeURIComponent(r.id),
     networkGroups.get(r.groupId).name+" · "+r.raw));
   const atlasRow=networkAtlas.get(row.lineId);
   const fact=networkFacts.get(row.publicId);

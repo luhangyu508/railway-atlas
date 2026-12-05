@@ -51,10 +51,10 @@ readData("coverage.json").then(c => {
       ["explore.html?tab=allocations", fmt(c.allocations) + " 条配属查询记录"]
     ]],
     ["#nation-coverage", [
-      ["national.html?view=trunks", "主要客运干线 " + fmt(c.trunks)],
-      ["national.html?view=roster", "局集团分组 " + fmt(c.bureaus)],
-      ["national.html?view=roster", "清单原项 " + fmt(c.rosterEntries)],
-      ["national.html?view=facts", "公开线路资料 " + fmt(c.facts)]
+      ["railway-directory.html?view=trunks", "主要客运干线 " + fmt(c.trunks)],
+      ["railway-directory.html?view=roster", "局集团分组 " + fmt(c.bureaus)],
+      ["railway-directory.html?view=roster", "清单原项 " + fmt(c.rosterEntries)],
+      ["railway-directory.html?view=facts", "公开线路资料 " + fmt(c.facts)]
     ]]
   ];
   for (const [selector, links] of groups) {

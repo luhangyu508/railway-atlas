@@ -513,12 +513,17 @@
 
 .fleet-filter {
   display: grid;
-  grid-template-columns: minmax(6rem, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 3fr) auto;
+  align-items: end;
   gap: 0.65rem;
 }
 .fleet-filter .exp-field { min-width: 0; }
 @media (max-width: 520px) {
-  .fleet-filter { grid-template-columns: minmax(5.25rem, .8fr) minmax(0, 2fr); }
+  .fleet-filter { grid-template-columns: minmax(0, 1fr) auto; }
+  .fleet-filter label:first-child { grid-column: 1 / -1; }
+  .fleet-filter input, .fleet-filter select { font-size: 16px; }
+  .fleet-filter .exp-submit { min-height: 44px; }
+  .fleet-filter .search-options [role=option] { min-height: 44px; align-items: center; }
 }
 .search-picker { position: relative; }
 .search-picker input {

@@ -7,6 +7,7 @@ const icons = {
   search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',
   sliders: '<path d="M3 6h8m4 0h6M3 17h3m4 0h11M11 3v6M7 14v6"/>',
   layers: '<path d="m2 9 10-6 10 6-10 6zm0 5 10 6 10-6"/>',
+  ticket: '<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 6v2m0 3v2m0 3v2"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18m-9-9c-4 4-4 14 0 18 4-4 4-14 0-18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
@@ -199,7 +200,7 @@ function mountHeader(active) {
     [
       ["map", "地图探索", "./"],
       ["book", "线路图鉴", "catalog.html"],
-      ["globe", "全国目录", "national.html"],
+      ["ticket", "火车票生成", "national.html"],
       ["compass", "铁路探索", "explore.html"],
       ["info", "数据与进度", "about.html"]
     ]

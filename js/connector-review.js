@@ -42,7 +42,7 @@ async function openConnectorReview() {
       links.push('<a href="' + esc(parameterLink({document, section, scope:extent})) + '">' + esc(label) + '</a>');
     }
     for (const id of new Set(trackSource.flatMap(row => row.tracks || []))) links.push('<a href="tracks.html?id=' + encodeURIComponent(id) + '">开放轨道</a>');
-    if (item.bureau) links.push('<a href="national.html?q=' + encodeURIComponent(item.name) + '">局集团清单</a>');
+    if (item.bureau) links.push('<a href="railway-directory.html?q=' + encodeURIComponent(item.name) + '">局集团清单</a>');
     let status = "待核实归属";
     if (item.lines?.length) status = fast ? "已核实接入高铁" : "已有关联档案";
     else if (item.generic) status = "通用名称，待区分地点";

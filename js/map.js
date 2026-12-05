@@ -28,7 +28,7 @@ const linePatterns = {
 };
 const filters = { type: "all", status: "", region: "", province: "", city: "", bureau: "" };
 let trunkIds = new Set();
-const enabledStates = new Set(["operating"]);
+const enabledStates = new Set(["operating", "construction"]);
 const pageSize = 20;
 let routes = [],
   matches = [],
@@ -273,6 +273,7 @@ function stateVisible(r, s) {
 }
 function sectionInScope(r, s) {
   if (r.id === active && activeScope && !activeScope.sectionIds.includes(s.id)) return false;
+  if (filters.status === "construction") return s.statusCode === "construction";
   return !filters.status || r.statusCode === filters.status || s.statusCode === filters.status;
 }
 function desiredSections() {
@@ -546,6 +547,7 @@ function renderLegend() {
       .join("") +
     routes.filter(r => r.mapColor).map(r => '<span><i class="line-symbol" style="background:' +
       r.mapColor + '"></i>' + esc(r.name) + '</span>').join('') +
+    '<span><i class="line-symbol construction-symbol"></i>在建区段</span>' +
     '<span><i class="hub-symbol"></i>铁路枢纽</span>' +
     (registry.stats.junctions ? '<span><i class="junction-symbol"></i>线路所</span>' : '');
 }
@@ -766,17 +768,19 @@ function setTrunkMode(enabled) {
   if(enabled)url.searchParams.set("network","passenger-trunks");else url.searchParams.delete("network");
   history.replaceState(null,"",url);
 }
-function syncTypeInAddress() {
+function syncMapFiltersInAddress() {
   const url = new URL(location.href);
   if (filters.type === "all") url.searchParams.delete("type");
   else url.searchParams.set("type", filters.type);
+  if (filters.status) url.searchParams.set("status", filters.status);
+  else url.searchParams.delete("status");
   history.replaceState(null, "", url);
 }
 function resetFilters() {
   setTrunkMode(false);
   Object.assign(filters, { type: "all", status: "", region: "", province: "", city: "", bureau: "" });
   q("#search").value = "";
-  syncTypeInAddress();
+  syncMapFiltersInAddress();
   applyFilters();
 }
 function startEvents() {
@@ -785,7 +789,7 @@ function startEvents() {
     const b = e.target.closest("[data-type]");
     if (b) {
       filters.type = b.dataset.type;
-      syncTypeInAddress();
+      syncMapFiltersInAddress();
       applyFilters();
     }
   };
@@ -803,7 +807,7 @@ function startEvents() {
   q("#filter-form").onsubmit = (e) => {
     e.preventDefault();
     filterKeys.forEach((k) => (filters[k] = q("#filter-" + k).value));
-    syncTypeInAddress();
+    syncMapFiltersInAddress();
     if (filters.status && layerNames[filters.status]) enabledStates.add(filters.status);
     updateLayers();
     q("#filter-dialog").close();
@@ -840,6 +844,7 @@ function startEvents() {
     closeCard(false);
     enabledStates.clear();
     enabledStates.add("operating");
+    enabledStates.add("construction");
     q("#rail-on").checked = true;
     updateLayers();
     resetFilters();
@@ -938,6 +943,11 @@ async function start() {
   const initialQuery = new URLSearchParams(location.search);
   const initialType = initialQuery.get("type");
   if (Object.hasOwn(registry.types, initialType)) filters.type = initialType;
+  const initialState = initialQuery.get("status");
+  if (Object.hasOwn(layerNames, initialState)) {
+    filters.status = initialState;
+    enabledStates.add(initialState);
+  }
   fillFilters();
   renderLegend();
   updateLayers();
@@ -947,7 +957,7 @@ async function start() {
     const target = routesById.get(initial);
     if (filters.type !== "all" && target.type !== filters.type) {
       filters.type = "all";
-      syncTypeInAddress();
+      syncMapFiltersInAddress();
     }
     if (q("#passenger-only").checked && !trunkIds.has(initial)) setTrunkMode(false);
     applyFilters();

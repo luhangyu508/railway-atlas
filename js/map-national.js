@@ -7,7 +7,7 @@ function updateNationalMapSearch(term) {
   clearTimeout(nationalTimer);
   panel.innerHTML=""; panel.hidden=!term;
   if(!term)return;
-  const queryLink="national.html?q="+encodeURIComponent(term);
+  const queryLink="railway-directory.html?q="+encodeURIComponent(term);
   const all='<a class="map-registry-link" href="'+esc(queryLink)+'">在全国目录检索「'+esc(term)+'」</a>';
   panel.innerHTML=all;
   nationalTimer=setTimeout(async()=>{
@@ -23,10 +23,10 @@ function updateNationalMapSearch(term) {
       const keyword=key(term);
       const matches=data.items.filter(r=>key([r.raw,r.canonicalName,data.groups.get(r.bureauId)].filter(Boolean).join(" ")).includes(keyword));
       const reviewed=data.network.filter(r=>key([r.raw,r.name,r.group].join(" ")).includes(keyword));
-      const networkLinks=reviewed.slice(0,3).map(r=>'<a class="map-registry-row" href="national.html?view=networks&amp;id='+
+      const networkLinks=reviewed.slice(0,3).map(r=>'<a class="map-registry-row" href="railway-directory.html?view=networks&amp;id='+
         encodeURIComponent(r.id)+'"><b>'+esc(r.raw)+'</b><small>'+esc(r.group)+' · '+esc(statusName(r.status))+'</small></a>');
       panel.innerHTML=networkLinks.join("")+matches.slice(0,4-networkLinks.length).map(r=>
-        '<a class="map-registry-row" href="national.html?id='+encodeURIComponent(r.id)+'"><b>'+esc(r.raw)+'</b><small>'+esc(data.groups.get(r.bureauId))+' · 清单资料</small></a>'
+        '<a class="map-registry-row" href="railway-directory.html?id='+encodeURIComponent(r.id)+'"><b>'+esc(r.raw)+'</b><small>'+esc(data.groups.get(r.bureauId))+' · 清单资料</small></a>'
       ).join("")+all;
     } catch {if(term===lastNationQuery)panel.innerHTML=all;}
   },120);

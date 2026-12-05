@@ -76,7 +76,7 @@ async function openCatalog() {
     const matches = (term ? indexed : mainlinesFirst).filter(
       ({ row, text }) =>
         (!select.value || row.type === select.value) &&
-        (!states.value || states.value === row.statusCode) &&
+        (!states.value || states.value === row.statusCode || row.sections.some(section => section.statusCode === states.value)) &&
         (!connectorScope.value || row.role === "connector") &&
         (connectorScope.value !== "highspeed-connector" || row.connectedTypes?.includes("highspeed")) &&
         (connectorScope.value !== "intercity-connector" || row.connectedTypes?.includes("intercity")) &&

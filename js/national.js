@@ -114,7 +114,7 @@ function showDetail(entry,focus=false) {
   if(d.trackId)links.push(siteLink("tracks.html?id="+encodeURIComponent(d.trackId),"查看同名开放轨道"));
   const matchedFacts=isRoster?[...new Set([...(publicNames.get(d.name)||[]),...(publicNames.get(d.canonicalName)||[])])]:[];
   const scopeRows=occurrences(entry);
-  const scopeList=scopeRows.map(r=>'<li>'+siteLink("national.html?view=roster&id="+encodeURIComponent(r.id),groups.get(r.bureauId).short+" · "+r.raw)+'</li>').join("");
+  const scopeList=scopeRows.map(r=>'<li>'+siteLink("railway-directory.html?view=roster&id="+encodeURIComponent(r.id),groups.get(r.bureauId).short+" · "+r.raw)+'</li>').join("");
   const review=d.review&&typeof d.review==="object"?'<aside class="notice"><b>'+esc(d.review.label)+'</b><p>'+esc(d.review.note)+'</p>'+
     (d.review.sources||[]).map(s=>sourceURL(s.url,s.title)).join(" · ")+'</aside>':"";
   detailBox.dataset.selected=entry.id;
@@ -155,7 +155,7 @@ function render() {
     const caption=(r.kind==="networks" || r.kind==="checklist")?'<span class="trunk-endpoints">'+esc(networkGroups.get(r.data.groupId)?.name)+'</span>':r.kind==="trunks"?'<span class="trunk-endpoints">'+esc([r.data.start,r.data.end].filter(Boolean).join(" → "))+'</span>':"";
     return '<a href="'+esc(target(r.id))+'" data-entry="'+esc(r.id)+'"'+(selected===r.id?' aria-current="true"':'')+'><span><b>'+esc(r.data.displayName||r.data.raw||r.data.name)+'</b>'+caption+'</span><small>'+esc(label)+'</small></a>';
   }).join("")||('<p>没有匹配资料。可以缩短关键词或清除筛选。</p>'+
-    (view==="trunks"?siteLink("national.html?view=all&q="+encodeURIComponent(termBox.value),"在全部资料中继续查找"):""));
+    (view==="trunks"?siteLink("railway-directory.html?view=all&q="+encodeURIComponent(termBox.value),"在全部资料中继续查找"):""));
   q("#page-number").textContent=(page+1)+" / "+pages;
   q("#back-page").disabled=page===0;q("#next-page").disabled=page+1>=pages;
 }
