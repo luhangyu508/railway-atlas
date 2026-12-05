@@ -810,6 +810,12 @@ input[type="checkbox"] {
   font-size: 11px;
   border-radius: 4px;
 }
+.end-label.boundary-left span, .end-label.boundary-right span {
+  bottom: -10px;
+  background: #725331;
+}
+.end-label.boundary-left span { left: -8px; transform: translateX(-100%); }
+.end-label.boundary-right span { left: 8px; transform: none; }
 .end-label i {
   width: 11px;
   height: 11px;

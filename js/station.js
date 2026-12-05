@@ -35,7 +35,7 @@ async function station() {
     esc(stop.city || "城市待补充") +
     " · " +
     lines.length +
-    " 条线路</p>" + (stop.aliases?.length ? '<p>曾用名或别名 · ' + esc(stop.aliases.join('、')) + '</p>' : '') +
+    " 条线路" + (stop.passengerStatus === "notOpen" ? " · 未办理客运" : "") + "</p>" + (stop.aliases?.length ? '<p>曾用名或别名 · ' + esc(stop.aliases.join('、')) + '</p>' : '') +
     (stop.intro ? '<p class="about-intro">' + esc(stop.intro) + '</p>' : '') +
     '<section class="about-block" id="station-plans"><h2>车站图件</h2><div class="station-plan-content"><p>正在加载本站图件…</p></div></section>' +
     '<section class="about-block"><h2>本站关联线路</h2><div class="related-list">' +
@@ -78,7 +78,7 @@ async function station() {
     point.every((value, i) => Math.abs(value - verified.coordinate[i]) < 0.0002);
   q("#station-position").innerHTML = point
     ? '<div class="station-map" id="station-map"></div><p class="subtle-note">' +
-      (usePlanPoint ? '站场图参考位置 · ' : '') + 'WGS84 · ' +
+      (stop.positionScope ? esc(stop.positionScope) + ' · ' : usePlanPoint ? '站场图参考位置 · ' : '') + 'WGS84 · ' +
       point.map(v => Number(v).toFixed(5)).join(", ") +
       (sourceMatches ? ' · ' + sourceLink({title:"站位来源",url:verified.url}) : '') + '</p>'
     : '<p>车站坐标待补充。</p>';

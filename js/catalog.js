@@ -110,7 +110,7 @@ async function openCatalog() {
                 '">'
               : '<div class="catalog-cover-empty">' + icon("route", 44) + "</div>") +
             '<div class="catalog-copy">' +
-            flag(r.type) +
+            flag(r.type, r.mapColor) +
             "<h2>" +
             esc(scope ? r.name + " · " + scope.name : r.name) +
             "</h2><p>" +

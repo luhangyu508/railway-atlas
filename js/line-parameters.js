@@ -113,7 +113,20 @@ function parameterPrompt() {
   return directory.scopeHits ? "请选择上方的百科参数条目。" : "没有匹配条目，请更换线路名称。";
 }
 function restore() {
-  const params=new URLSearchParams(location.search);
+  const url=new URL(location.href), params=url.searchParams;
+  if(params.get("id")==="078ea163a8a07128fb7d" && params.has("section")){
+    const target={
+      "渝厦高速铁路渝东段":"重庆站至重庆东站铁路","渝厦高速铁路黔常段":"黔张常铁路",
+      "渝厦高速铁路常益段":"常益长高速铁路","渝厦高速铁路益长段":"常益长高速铁路",
+      "渝厦高速铁路长沙段":"常益长高速铁路","渝厦高速铁路长赣段":"长赣高速铁路"
+    }[params.get("section")];
+    const doc=directory.items.find(r=>r.name===target);
+    if(doc){
+      params.set("id",doc.id);
+      if(params.has("q"))params.set("q",doc.name);
+      history.replaceState(history.state,"",url);
+    }
+  }
   input.value=params.get("q")||"";
   filter();
   const item=directory.items.find(r=>r.id===params.get("id"));

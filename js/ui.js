@@ -43,10 +43,10 @@ const types = {
   dedicated: { label: "专用铁路", color: "#886547" },
   other: { label: "其他铁路", color: "#697775" }
 };
-function flag(code) {
+function flag(code, color) {
   const type = types[code] || types.other;
   return (
-    '<span class="flag" style="--rail:' + type.color + '"><i></i>' + esc(type.label) + "</span>"
+    '<span class="flag" style="--rail:' + (color || type.color) + '"><i></i>' + esc(type.label) + "</span>"
   );
 }
 const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString("zh-CN") : "待补充");
@@ -112,6 +112,15 @@ function parameterLink(ref) {
 function resolveLineAddress(manifest, parameter) {
   const url = new URL(location.href);
   const requested = url.searchParams.get(parameter);
+  // Bookmarks saved when these projects shared a single corridor archive.
+  const scope = url.searchParams.get("scope");
+  if (requested === "hs-yuxia" && (scope === "黔张常铁路" || scope === "常益长高铁")) {
+    const id = scope === "黔张常铁路" ? "hs-qianzhangchang" : "hs-changyichang";
+    url.searchParams.set(parameter, id);
+    url.searchParams.delete("scope");
+    history.replaceState(history.state, "", url);
+    return id;
+  }
   const redirect = manifest.lineRedirects?.[requested];
   if (!redirect?.id) return requested;
   url.searchParams.set(parameter, redirect.id);

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" role="img" aria-label="萧县站附近已测绘轨道">
+<title>萧县站附近已测绘轨道</title>
+<defs><pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#e4e9e3" stroke-width=".8"/></pattern></defs>
+<rect width="100%" height="100%" fill="#f7f8f3"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M780.06 316.58 L625.22 457.73 L605.18 476.0 M493.08 -0.0 L492.93 4.54 L492.04 23.6 L490.45 40.17 L443.6 391.3 L440.38 410.5 L432.23 451.74 L429.68 463.32 L426.88 476.0 M429.01 476.0 L429.68 463.32 L430.66 444.7 M434.84 460.08 L431.25 476.0 M488.52 -0.0 L430.66 444.7 L427.4 469.75 L426.44 476.0 M419.94 476.0 L476.53 39.95 L478.27 29.2 L483.92 0.94 M429.38 476.0 L430.16 468.78 L432.23 451.74" stroke="#aa622b" stroke-width="1.65"/><path d="M486.14 -0.0 L455.29 238.41 L424.56 476.0 M422.26 476.0 L453.12 238.24 L483.92 0.94 L484.05 -0.0" stroke="#18584c" stroke-width="2.25"/></g>
+<polygon points="464.74,121.04 461.35,120.61 430.62,360.31 434.02,360.75 464.74,121.04" fill="#62b9f4" stroke="#215e98" stroke-width=".58"><title>站台 </title></polygon><g font-family="system-ui,sans-serif"><circle cx="440.0" cy="238.0" r="5" fill="#173d36" stroke="white" stroke-width="2"/>
+<rect x="16" y="13" width="74" height="25" rx="4" fill="#fff" stroke="#b5c6bf"/><text x="23" y="31" font-size="15" fill="#173d36">萧县站</text>
+<g transform="translate(847 37)"><circle r="23" fill="#fff" fill-opacity=".94" stroke="#bdcbc4"/><text text-anchor="middle" y="-8" font-size="11" font-weight="bold" fill="#1b433b">N</text><path d="M0 -5l-6 16 6-4 6 4z" fill="#1b433b"/></g>
+<rect x="0" y="441" width="880" height="35" fill="#fff" fill-opacity=".96"/>
+<g font-size="13" fill="#233f3b"><path d="M18 459h20" stroke="#18584c" stroke-width="3"/><text x="45" y="464">干线 / 支线</text><path d="M138 459h20" stroke="#aa622b" stroke-width="3"/><text x="165" y="464">站线 / 辅助线</text><text x="810.0" y="458" text-anchor="middle">200 m</text>
+<path d="M766 461v5h88v-5" fill="none" stroke="#244c43" stroke-width="1.8"/></g></g><g font-family="system-ui,sans-serif" font-size="13" fill="#233f3b"><rect x="382" y="453" width="20" height="11" fill="#62b9f4" stroke="#215e98"/><text x="410" y="464">站台轮廓</text></g></svg>

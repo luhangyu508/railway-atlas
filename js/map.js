@@ -22,7 +22,7 @@ const linePatterns = {
   historical: "7 4",
   suspended: "5 6",
   abandoned: "2 5",
-  construction: "9 4",
+  construction: "9 7",
   planned: "2 4",
   unknown: "1 6"
 };
@@ -192,7 +192,7 @@ function row(r) {
     '" data-id="' +
     esc(r.id) +
     '" style="--rail:' +
-    lineType(r.type).color +
+    (r.mapColor || lineType(r.type).color) +
     '"><span class="row-icon">' +
     icon("train", 18) +
     '</span><span class="row-copy"><strong>' +
@@ -266,6 +266,11 @@ function updateLayers() {
       )
       .join("");
 }
+let previewSections = false;
+function stateVisible(r, s) {
+  return enabledStates.has(stateFor(s)) ||
+    (previewSections && selected && r.id === active && s.previewLabel && stateFor(s) === "construction");
+}
 function sectionInScope(r, s) {
   if (r.id === active && activeScope && !activeScope.sectionIds.includes(s.id)) return false;
   return !filters.status || r.statusCode === filters.status || s.statusCode === filters.status;
@@ -286,7 +291,7 @@ function desiredSections() {
         !sectionInScope(r, s) ||
         !s.bounds ||
         !zoomVisible ||
-        !enabledStates.has(stateFor(s)) ||
+        !stateVisible(r, s) ||
         !s.bounds.intersects(viewport)
       )
         continue;
@@ -358,7 +363,7 @@ function drawSection(id, owners, feature, detail) {
     r = routesById.get(chosen ? active : owners[0]),
     s = sections.get(id);
   const style = {
-    color: lineType(r.type).color,
+    color: s.previewLabel && s.statusCode === "construction" ? "#866032" : s.mapColor || lineType(r.type).color,
     weight: chosen ? 4.3 : 2.6,
     opacity: selected && !chosen ? 0.38 : 0.93,
     dashArray: linePatterns[stateFor(s)] || null
@@ -483,7 +488,7 @@ async function drawStations() {
   for (const s of [...selectedStations, ...background]) {
     if (
       !s.coordinate ||
-      s.passengerStatus === "notOpen" || !s.lineIds.some(id => allowedStation(id, s.id)) ||
+      (s.passengerStatus === "notOpen" && !s.lineIds.includes(selectedLine)) || !s.lineIds.some(id => allowedStation(id, s.id)) ||
       !viewport.contains([s.coordinate[1], s.coordinate[0]])
     )
       continue;
@@ -507,7 +512,7 @@ async function drawStations() {
       radius
     })
       .addTo(stations)
-      .bindTooltip(esc(stationLabel(s.name)), { className: "station-label", direction: "top" });
+      .bindTooltip(esc(stationLabel(s.name) + (s.passengerStatus === "notOpen" ? " · 未办理客运" : "")), { className: "station-label", direction: "top" });
     marker.bindPopup(
       "<strong>" +
         esc(s.name) +
@@ -539,12 +544,14 @@ function renderLegend() {
           "</span>"
       )
       .join("") +
+    routes.filter(r => r.mapColor).map(r => '<span><i class="line-symbol" style="background:' +
+      r.mapColor + '"></i>' + esc(r.name) + '</span>').join('') +
     '<span><i class="hub-symbol"></i>铁路枢纽</span>' +
     (registry.stats.junctions ? '<span><i class="junction-symbol"></i>线路所</span>' : '');
 }
 function focusRoute(r) {
   const refs = r.sections.filter(
-    (s) => sectionInScope(r, s) && enabledStates.has(stateFor(s))
+    (s) => sectionInScope(r, s) && stateVisible(r, s)
   );
   const bounds = L.latLngBounds([]);
   for (const section of refs) {
@@ -578,14 +585,14 @@ function focusRoute(r) {
 let endpointKey = "";
 function endPins() {
   const nextKey = selected && active && q("#rail-on").checked
-    ? JSON.stringify([active, activeScope?.name, filters.status, ...enabledStates]) : "";
+    ? JSON.stringify([active, activeScope?.name, previewSections, filters.status, ...enabledStates]) : "";
   if (nextKey === endpointKey) return;
   endpointKey = nextKey;
   ends.clearLayers();
   if (!nextKey) return;
   const route = routesById.get(active);
   const refs = route.sections.filter(
-    (s) => sectionInScope(route, s) && enabledStates.has(stateFor(s))
+    (s) => sectionInScope(route, s) && stateVisible(route, s)
   );
   if (!refs.length) return;
   const first = refs[0],
@@ -598,13 +605,15 @@ function endPins() {
     pin(first, first.direction === "reverse" ? "end" : "start"),
     pin(last, last.direction === "reverse" ? "start" : "end")
   ];
+  for (const section of refs.filter(s => s.previewLabel))
+    pins.push([...pin(section,"start"),"left"], [...pin(section,"end"),"right"]);
   const visibleSections = new Map(refs.map(section => [section.id, section]));
   for (const terminalId of route.branchTerminalSections || []) {
     const segment = visibleSections.get(terminalId);
     if (segment) pins.push(pin(segment, segment.direction === "reverse" ? "start" : "end"));
   }
   const positions = new Set();
-  for (const [c, place, stationId] of pins) {
+  for (const [c, place, stationId, boundary] of pins) {
     if (stationId && route.majorPassengerStationIds && !route.majorPassengerStationIds.includes(stationId)) continue;
     if (!c || !place || positions.has(c.join(","))) continue;
     positions.add(c.join(","));
@@ -613,7 +622,7 @@ function endPins() {
       keyboard: false,
       zIndexOffset: 850,
       icon: L.divIcon({
-        className: "end-label",
+        className: boundary ? "end-label boundary-" + boundary : "end-label",
         html: "<i></i><span>" + esc(place) + "</span>",
         iconSize: [0, 0]
       })
@@ -634,6 +643,7 @@ function showCard(id, focus = true, scope = null) {
   if (!r) return;
   active = id;
   activeScope = scope;
+  previewSections = focus && !filters.status;
   selected = focus;
   const card = q("#card"),
     link = "line.html?id=" + encodeURIComponent(id) + (scope ? "&scope=" + encodeURIComponent(scope.name) + "#section-" + encodeURIComponent(scope.sectionIds[0]) : ""),
@@ -652,7 +662,7 @@ function showCard(id, focus = true, scope = null) {
   }
   const eligible = r.sections.filter((s) => sectionInScope(r, s));
   const missing = !eligible.some((s) => s.bbox);
-  const subjects = eligible.filter((s) => s.bbox && enabledStates.has(stateFor(s)));
+  const subjects = eligible.filter((s) => s.bbox && stateVisible(r, s));
   const subject = subjects.length === 1 && subjects[0].name !== r.name ? subjects[0].name : null;
   const scopeRefs = scope ? r.sections.filter(s => scope.sectionIds.includes(s.id)) : [];
   const title = scope ? scope.name : r.name;
@@ -680,12 +690,14 @@ function showCard(id, focus = true, scope = null) {
     '">' +
     esc(title) +
     "</a></h2>" +
-    flag(r.type) +
+    flag(r.type, r.mapColor) +
     '</div><p class="card-path">' +
     icon("pin", 13) +
     esc(scope ? scopeEndpoints(scopeRefs) : endpointText(r)) +
     '</p><p class="status-note">' +
     esc(info) +
+    [...new Set(subjects.map(s => s.previewLabel).filter(Boolean))].map(t =>
+      '<br><strong class="preview-label">' + esc(t) + '</strong>').join('') +
     "</p>" +
     (missing ? '<p class="map-warning">走向待补充</p>' : "") +
     (description && (focus || r.statusCode === "partial" || r.historical)
@@ -841,6 +853,10 @@ function startEvents() {
   q("#state-layers").onchange = (e) => {
     const key = e.target.dataset.layer;
     if (!key) return;
+    if (key === "construction") {
+      previewSections = false;
+      document.querySelectorAll(".preview-label").forEach(label => label.hidden = !e.target.checked);
+    }
     if (e.target.checked) enabledStates.add(key);
     else enabledStates.delete(key);
     scheduleDraw();

@@ -345,7 +345,7 @@ async function drawArticleMap(r, scope) {
     const [west, south, east, north] = s.bbox;
     return lon >= west - 0.01 && lon <= east + 0.01 && lat >= south - 0.01 && lat <= north + 0.01;
   });
-  const plottedStations = passengerStops(r).filter(s => s.coordinate && inView(s.coordinate));
+  const plottedStations = [...passengerStops(r), ...r.stationRefs.filter(s => s.showOnSelection && s.passengerStatus === "notOpen")].filter(s => s.coordinate && inView(s.coordinate));
   const plottedNames = new Set(r.stationRefs.map(s => s.name));
   for (const node of r.junctions || []) {
     if (!node.coordinate || !inView(node.coordinate)) continue;
@@ -366,7 +366,7 @@ async function drawArticleMap(r, scope) {
       isCurrent = !s.historical && s.statusCode === "operating";
     L.geoJSON(f, {
       style: {
-        color: isCurrent ? types[r.type].color : "#7c6966",
+        color: s.previewLabel ? "#866032" : isCurrent ? (s.mapColor || types[r.type].color) : "#7c6966",
         weight: 3.7,
         dashArray: isCurrent ? null : "6 5",
         smoothFactor: 0.5
@@ -382,7 +382,7 @@ async function drawArticleMap(r, scope) {
       if (!c || !name || plottedNames.has(name)) continue;
       L.circleMarker([c[1], c[0]], {
         color: "#fff",
-        fillColor: isCurrent ? types[r.type].color : "#7c6966",
+        fillColor: isCurrent ? (s.mapColor || types[r.type].color) : "#7c6966",
         fillOpacity: 1,
         radius: 5.5,
         weight: 2
@@ -397,7 +397,7 @@ async function drawArticleMap(r, scope) {
     const [lon, lat] = station.coordinate;
     L.circleMarker([lat, lon], {className: 'atlas-station-dot', radius: 4.5, color: '#244c42', weight: 1.5, fillColor: '#fff', fillOpacity: 1})
       .addTo(lines)
-      .bindTooltip(esc(stationLabel(station.name)), {direction: 'top'})
+      .bindTooltip(esc(stationLabel(station.name) + (station.passengerStatus === "notOpen" ? " · 未办理客运" : "")), {direction: 'top'})
       .bindPopup('<a href="' + stationLink(station.id) + '">' + esc(station.name) + ' · 查看车站档案</a>');
   }
   if (plottedStations.length) captions.unshift('图中标出 ' + plottedStations.length + ' 座有坐标的沿线车站。');
@@ -610,7 +610,7 @@ async function article() {
     '</span></div><section class="hero">' +
     (p ? '<img src="' + esc(p.src) + '" alt="' + esc(p.caption || p.title) + '">' : "") +
     '<div class="hero-copy">' +
-    flag(r.type) +
+    flag(r.type, r.mapColor) +
     "<h1>" +
     esc(r.name) +
     "</h1><p>" +

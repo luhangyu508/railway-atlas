@@ -94,6 +94,10 @@ readData("station-plans/manifest.json").then(manifest => {
     summary.textContent = "已核对 " + fmt(manifest.stations) + " 座车站。站台与股道资料覆盖 " +
       fmt(counts.platformSections) + " 站，轨道平面图覆盖 " + fmt(counts.trackMaps) + " 站。";
   }
+  if (Number.isInteger(counts.surveyedPlatformLines)) {
+    summary.textContent += "其中 " + fmt(counts.surveyedPlatforms) + " 站用蓝色色块标出站台轮廓，" +
+      fmt(counts.surveyedPlatformLines) + " 站仅以蓝线标出站台位置。";
+  }
   q("#station-ledger").href = "data/station-plans/" + manifest.version + "/station-views.csv";
   q("#station-coverage").hidden = false;
 }).catch(() => {});
