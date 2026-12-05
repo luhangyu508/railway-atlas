@@ -1,0 +1,53 @@
+{
+  "name": "蓝田",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95213114",
+  "stationCoordinate": [
+    109.2062573,
+    34.0819392
+  ],
+  "throughName": "武西高速线",
+  "siding": {
+    "id": 1493626932,
+    "version": 3,
+    "nodes": [
+      13686513992,
+      13686513993,
+      13686513975,
+      13686513978,
+      13686513979
+    ],
+    "snapshot": "2026-07-28T02:16:18Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1493626928,
+      "version": 2,
+      "nodes": [
+        13686513972,
+        13686513991,
+        13686513992,
+        13686513979,
+        13686513973
+      ],
+      "snapshot": "2026-07-28T02:16:18Z",
+      "tags": {
+        "railway": "rail",
+        "name": "武西高速线",
+        "name:zh": "武西高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    13686513992,
+    13686513979
+  ],
+  "distanceMetres": {
+    "toSiding": 51,
+    "toThrough": 44
+  }
+}

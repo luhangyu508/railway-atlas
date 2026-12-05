@@ -366,7 +366,7 @@ async function drawArticleMap(r, scope) {
       isCurrent = !s.historical && s.statusCode === "operating";
     L.geoJSON(f, {
       style: {
-        color: s.previewLabel ? "#866032" : isCurrent ? (s.mapColor || types[r.type].color) : "#7c6966",
+        color: s.previewLabel ? "#866032" : isCurrent ? (s.mapColor || (types[s.railType] || types[r.type]).color) : "#7c6966",
         weight: 3.7,
         dashArray: isCurrent ? null : "6 5",
         smoothFactor: 0.5
@@ -382,7 +382,7 @@ async function drawArticleMap(r, scope) {
       if (!c || !name || plottedNames.has(name)) continue;
       L.circleMarker([c[1], c[0]], {
         color: "#fff",
-        fillColor: isCurrent ? (s.mapColor || types[r.type].color) : "#7c6966",
+        fillColor: isCurrent ? (s.mapColor || (types[s.railType] || types[r.type]).color) : "#7c6966",
         fillOpacity: 1,
         radius: 5.5,
         weight: 2
@@ -569,9 +569,12 @@ async function article() {
     [
       "history",
       "建设与运营历史",
-      r.history.length
+      (r.history.length
         ? '<ol class="timeline">' + r.history.map((h) => "<li>" + esc(h) + "</li>").join("") + "</ol>"
-        : note("建设历史待补充。")
+        : note("建设历史待补充。")) +
+      (r.extensions?.successorTracks || []).map(track =>
+        '<p><a class="context-link" href="tracks.html?id=' + encodeURIComponent(track.id) + '">' +
+        esc(track.name) + '</a> · ' + esc(track.scope) + '</p>').join("")
     ],
     [
       "technology",

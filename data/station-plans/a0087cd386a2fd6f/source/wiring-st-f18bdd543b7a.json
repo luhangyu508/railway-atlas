@@ -1,0 +1,57 @@
+{
+  "name": "穆棱",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95511530",
+  "stationCoordinate": [
+    130.3533362,
+    44.6105686
+  ],
+  "throughName": "滨绥线",
+  "siding": {
+    "id": 553714449,
+    "version": 4,
+    "nodes": [
+      5344574143,
+      5344574144,
+      5344574148,
+      5344574149,
+      3626368891
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 357346502,
+      "version": 17,
+      "nodes": [
+        5344573679,
+        5344573681,
+        3626368891,
+        10680190606,
+        14338406976,
+        5344574143,
+        5344573716,
+        5344573719,
+        3626369029
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "滨绥线",
+        "name:zh": "滨绥线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    5344574143,
+    3626368891
+  ],
+  "distanceMetres": {
+    "toSiding": 10,
+    "toThrough": 3
+  }
+}

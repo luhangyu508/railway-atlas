@@ -1,0 +1,57 @@
+{
+  "name": "郑州西",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=93989140",
+  "stationCoordinate": [
+    113.4184563,
+    34.7448659
+  ],
+  "throughName": "徐兰高速线",
+  "siding": {
+    "id": 468380988,
+    "version": 7,
+    "nodes": [
+      4629153124,
+      7237942043,
+      7237942042,
+      4629153160,
+      4629153159,
+      4629153158,
+      742557639
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 219225397,
+      "version": 18,
+      "nodes": [
+        2284168168,
+        8042541144,
+        742557639,
+        7237942041,
+        742557857,
+        4629153124,
+        3604207290
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "徐兰高速线",
+        "name:zh": "徐兰高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    4629153124,
+    742557639
+  ],
+  "distanceMetres": {
+    "toSiding": 28,
+    "toThrough": 34
+  }
+}

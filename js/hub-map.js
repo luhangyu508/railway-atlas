@@ -8,6 +8,7 @@ function drawHubMap(data, nodes) {
   q("#hub-map-panel").hidden = false;
   const legend = q("#hub-map-panel .hub-legend");
   const routeTypes = new Set(data.routes.filter(r => r.role !== "connector" && drawn.has(r.id)).map(r => r.type));
+  for (const f of data.tracks) if (f.properties.railType) routeTypes.add(f.properties.railType);
   for (const type of routeTypes) {
     const entry = document.createElement("span"), swatch = document.createElement("i");
     const category = types[type] || types.other;
@@ -35,7 +36,7 @@ function drawHubMap(data, nodes) {
   const layers = data.tracks.map(feature => {
     const ids = feature.properties.lineIds;
     const connector = ids.some(id => routes.get(id).role === "connector");
-    const color = connector ? "#ac561a" : (types[routes.get(ids[0]).type] || types.other).color;
+    const color = connector ? "#ac561a" : (types[feature.properties.railType || routes.get(ids[0]).type] || types.other).color;
     const layer = L.geoJSON(feature,{style:{color,weight:connector?5:3},smoothFactor:.25}).addTo(map);
     layer.bindTooltip(esc(ids.map(id=>routes.get(id).name).join(" / ")),{sticky:true});
     layer.bindPopup("<strong>"+esc(feature.properties.sectionName)+"</strong><p>"+ids.map(id=>'<a href="'+recordLink(id)+'">'+esc(routes.get(id).name)+'</a>').join(" · ")+"</p>");

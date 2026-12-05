@@ -1,0 +1,58 @@
+{
+  "name": "江油",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556719",
+  "stationCoordinate": [
+    104.7684047,
+    31.7831611
+  ],
+  "throughName": "西成客专线",
+  "siding": {
+    "id": 1414288696,
+    "version": 1,
+    "nodes": [
+      12996038842,
+      12996038843,
+      12996038844,
+      12996038845,
+      12996038847,
+      12996038846,
+      12996038850,
+      12996038848,
+      12996038849
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 643915674,
+      "version": 10,
+      "nodes": [
+        6058479911,
+        13207591195,
+        12996038832,
+        12996038842,
+        12996038849,
+        10577745304
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "西成客专线",
+        "name:zh": "西成客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    12996038842,
+    12996038849
+  ],
+  "distanceMetres": {
+    "toSiding": 6,
+    "toThrough": 15
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" role="img" aria-label="土贵乌拉站附近已测绘轨道">
+<title>土贵乌拉站附近已测绘轨道</title>
+<defs><pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#e4e9e3" stroke-width=".8"/></pattern></defs>
+<rect width="100%" height="100%" fill="#f7f8f3"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M441.61 -0.0 L439.76 24.89 L420.61 219.8 L419.45 230.59 L393.18 476.0 M447.26 -0.0 L446.92 6.13 L424.36 219.43 L423.09 230.68 L406.61 376.67 L397.71 476.0" stroke="#18584c" stroke-width="2.25"/></g>
+<polygon points="448.23,7.66 422.62,251.09 428.94,251.76 437.81,167.45 435.11,167.17 451.85,8.04 448.23,7.66" fill="#62b9f4" stroke="#215e98" stroke-width=".58"><title>站台 </title></polygon><polygon points="404.99,350.51 430.48,104.18 426.66,103.78 401.17,350.12 404.99,350.51" fill="#62b9f4" stroke="#215e98" stroke-width=".58"><title>站台 </title></polygon><g font-family="system-ui,sans-serif"><circle cx="440.0" cy="238.0" r="5" fill="#173d36" stroke="white" stroke-width="2"/>
+<rect x="16" y="13" width="106" height="25" rx="4" fill="#fff" stroke="#b5c6bf"/><text x="23" y="31" font-size="15" fill="#173d36">土贵乌拉站</text>
+<g transform="translate(847 37)"><circle r="23" fill="#fff" fill-opacity=".94" stroke="#bdcbc4"/><text text-anchor="middle" y="-8" font-size="11" font-weight="bold" fill="#1b433b">N</text><path d="M0 -5l-6 16 6-4 6 4z" fill="#1b433b"/></g>
+<rect x="0" y="441" width="880" height="35" fill="#fff" fill-opacity=".96"/>
+<g font-size="13" fill="#233f3b"><path d="M18 459h20" stroke="#18584c" stroke-width="3"/><text x="45" y="464">干线 / 支线</text><text x="801.5" y="458" text-anchor="middle">200 m</text>
+<path d="M749 461v5h105v-5" fill="none" stroke="#244c43" stroke-width="1.8"/></g></g><g font-family="system-ui,sans-serif" font-size="13" fill="#233f3b"><rect x="382" y="453" width="20" height="11" fill="#62b9f4" stroke="#215e98"/><text x="410" y="464">站台轮廓</text></g></svg>

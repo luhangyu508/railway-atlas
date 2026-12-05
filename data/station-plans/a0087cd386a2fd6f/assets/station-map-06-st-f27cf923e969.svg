@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" role="img" aria-label="凌海南站附近已测绘轨道">
+<title>凌海南站附近已测绘轨道</title>
+<defs><pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#e4e9e3" stroke-width=".8"/></pattern></defs>
+<rect width="100%" height="100%" fill="#f7f8f3"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M638.78 -0.0 L613.26 32.1 L260.39 476.0 M641.53 -0.0 L630.56 13.8 L615.21 33.11 L263.13 476.0 M240.8 476.0 L522.45 121.84 L598.08 36.33 L630.8 -0.0 M646.33 -0.0 L611.69 49.2 L549.5 137.52 L281.78 476.0 M640.87 -0.0 L630.56 13.8 M268.98 476.0 L326.29 412.0 L361.59 370.55 L547.16 135.8 L611.69 49.2 M598.08 36.33 L524.39 124.0 L342.32 354.46 L322.19 383.44 L271.77 456.73 L258.08 476.0 M245.38 476.0 L285.55 430.2 L322.19 383.44 M266.31 476.0 L324.6 403.2 L564.88 100.74 L615.21 33.11 M613.26 32.1 L556.2 98.09 L327.19 387.72 L271.77 456.73 M326.29 412.0 L284.71 463.58 L275.72 476.0" stroke="#18584c" stroke-width="2.25"/></g>
+<g font-family="system-ui,sans-serif"><circle cx="440.0" cy="238.0" r="5" fill="#173d36" stroke="white" stroke-width="2"/>
+<rect x="451.0" y="206.0" width="90" height="25" rx="4" fill="#fff" stroke="#b5c6bf"/><text x="458.0" y="224.0" font-size="15" fill="#173d36">凌海南站</text>
+<g transform="translate(847 37)"><circle r="23" fill="#fff" fill-opacity=".94" stroke="#bdcbc4"/><text text-anchor="middle" y="-8" font-size="11" font-weight="bold" fill="#1b433b">N</text><path d="M0 -5l-6 16 6-4 6 4z" fill="#1b433b"/></g>
+<rect x="0" y="441" width="880" height="35" fill="#fff" fill-opacity=".96"/>
+<g font-size="13" fill="#233f3b"><path d="M18 459h20" stroke="#18584c" stroke-width="3"/><text x="45" y="464">干线 / 支线</text><text x="800.5" y="458" text-anchor="middle">200 m</text>
+<path d="M747 461v5h107v-5" fill="none" stroke="#244c43" stroke-width="1.8"/></g></g></svg>

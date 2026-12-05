@@ -199,7 +199,7 @@ function row(r) {
     esc(scope ? scope.name : r.name) +
     "</strong><small>" +
     esc(scope ? scopeEndpoints(refs) : endpointText(r)) +
-    (r.historical ? " · 历史" : "") +
+    (r.historical ? " · 含历史走向" : "") +
     "</small></span>" +
     icon("chevron", 13) +
     "</button>"
@@ -363,7 +363,7 @@ function drawSection(id, owners, feature, detail) {
     r = routesById.get(chosen ? active : owners[0]),
     s = sections.get(id);
   const style = {
-    color: s.previewLabel && s.statusCode === "construction" ? "#866032" : s.mapColor || lineType(r.type).color,
+    color: s.previewLabel && s.statusCode === "construction" ? "#866032" : s.mapColor || lineType(s.railType || r.type).color,
     weight: chosen ? 4.3 : 2.6,
     opacity: selected && !chosen ? 0.38 : 0.93,
     dashArray: linePatterns[stateFor(s)] || null

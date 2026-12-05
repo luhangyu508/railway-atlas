@@ -1,0 +1,57 @@
+{
+  "name": "林东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=89455024",
+  "stationCoordinate": [
+    119.4058621,
+    43.9321268
+  ],
+  "throughName": "集通线",
+  "siding": {
+    "id": 790008365,
+    "version": 1,
+    "nodes": [
+      7386141984,
+      7386141992,
+      7386141993,
+      7386141994,
+      7386141995
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 790008360,
+      "version": 3,
+      "nodes": [
+        7386141983,
+        7386141979,
+        5315969417,
+        7386141984,
+        5315969416,
+        5315969415,
+        5315969414,
+        7386141932,
+        7386141995,
+        1911385364
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "集通线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    7386141984,
+    7386141995
+  ],
+  "distanceMetres": {
+    "toSiding": 18,
+    "toThrough": 12
+  }
+}

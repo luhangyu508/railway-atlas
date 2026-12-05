@@ -1,0 +1,56 @@
+{
+  "name": "祁县东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556135",
+  "stationCoordinate": [
+    112.3506576,
+    37.3229598
+  ],
+  "throughName": "大西高速线",
+  "siding": {
+    "id": 1029920822,
+    "version": 1,
+    "nodes": [
+      9494299314,
+      9494299315,
+      9494299316,
+      9494305917,
+      9494305918,
+      3012075955
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 541821913,
+      "version": 7,
+      "nodes": [
+        5238966667,
+        9494305924,
+        9494299314,
+        3012075954,
+        9494299308,
+        3012075955,
+        9494305927,
+        3012075956
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "大西高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    9494299314,
+    3012075955
+  ],
+  "distanceMetres": {
+    "toSiding": 38,
+    "toThrough": 44
+  }
+}

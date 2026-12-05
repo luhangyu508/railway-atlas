@@ -1,0 +1,56 @@
+{
+  "name": "临泽南",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95563896",
+  "stationCoordinate": [
+    100.1229874,
+    39.1331871
+  ],
+  "throughName": "兰新客专线",
+  "siding": {
+    "id": 1472115604,
+    "version": 1,
+    "nodes": [
+      13507881333,
+      13507881334,
+      13507881335,
+      13507881336
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1472115597,
+      "version": 4,
+      "nodes": [
+        13507881306,
+        13507881340,
+        13507881336,
+        14443371096,
+        2041008307,
+        13507881333,
+        13507881341,
+        13507881309,
+        13507881311
+      ],
+      "snapshot": "2026-12-03T14:30:11Z",
+      "tags": {
+        "railway": "rail",
+        "name": "兰新客专线",
+        "name:zh": "兰新客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    13507881333,
+    13507881336
+  ],
+  "distanceMetres": {
+    "toSiding": 23,
+    "toThrough": 29
+  }
+}

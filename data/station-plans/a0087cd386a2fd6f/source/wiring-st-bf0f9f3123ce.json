@@ -1,0 +1,57 @@
+{
+  "name": "门源",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95552988",
+  "stationCoordinate": [
+    101.5262461,
+    37.4265332
+  ],
+  "throughName": "兰新客专线",
+  "siding": {
+    "id": 971682356,
+    "version": 3,
+    "nodes": [
+      8993496159,
+      8993496152,
+      8993496153,
+      13267001204
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1445981245,
+      "version": 5,
+      "nodes": [
+        13267001399,
+        13507855116,
+        13267001204,
+        8993496159,
+        13507855118,
+        13267001288,
+        13267001287,
+        13267001286,
+        13267001285,
+        13267001398
+      ],
+      "snapshot": "2026-12-03T14:30:11Z",
+      "tags": {
+        "railway": "rail",
+        "name": "兰新客专线",
+        "name:zh": "兰新客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    8993496159,
+    13267001204
+  ],
+  "distanceMetres": {
+    "toSiding": 18,
+    "toThrough": 24
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "红安西",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556222",
+  "stationCoordinate": [
+    114.6264446,
+    31.0062169
+  ],
+  "throughName": "沪蓉线",
+  "siding": {
+    "id": 837651541,
+    "version": 2,
+    "nodes": [
+      7818038623,
+      7818038622,
+      7818038620,
+      7818038621
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 549981874,
+      "version": 15,
+      "nodes": [
+        3420543899,
+        7818038607,
+        7818038623,
+        7818038606,
+        2547432087,
+        7818038621,
+        7818038627,
+        3856526095,
+        3420543903
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "沪蓉线",
+        "name:zh": "沪蓉线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    7818038623,
+    7818038621
+  ],
+  "distanceMetres": {
+    "toSiding": 26,
+    "toThrough": 30
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "神农架",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95368908",
+  "stationCoordinate": [
+    110.9098671,
+    31.6310328
+  ],
+  "throughName": "郑渝高速线",
+  "siding": {
+    "id": 1394921711,
+    "version": 2,
+    "nodes": [
+      12912188943,
+      12912188944,
+      12912188945,
+      12912188946
+    ],
+    "snapshot": "2026-12-03T14:30:11Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 1394921710,
+      "version": 4,
+      "nodes": [
+        12912188941,
+        12912188946,
+        12912188943,
+        12912188942
+      ],
+      "snapshot": "2026-12-03T14:30:11Z",
+      "tags": {
+        "railway": "rail",
+        "name": "郑渝高速线",
+        "name:zh": "郑渝高速线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    12912188943,
+    12912188946
+  ],
+  "distanceMetres": {
+    "toSiding": 8,
+    "toThrough": 3
+  }
+}

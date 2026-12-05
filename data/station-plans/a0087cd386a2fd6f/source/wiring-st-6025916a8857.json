@@ -1,0 +1,55 @@
+{
+  "name": "武乡",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556141",
+  "stationCoordinate": [
+    112.7922015,
+    36.849761
+  ],
+  "throughName": "郑太客专线",
+  "siding": {
+    "id": 1235812974,
+    "version": 2,
+    "nodes": [
+      11472854451,
+      13520558762,
+      11472854452,
+      11472854455,
+      11472854454,
+      13520558755,
+      13520558761,
+      13520558757
+    ],
+    "snapshot": "2026-12-03T14:29:08Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 996017132,
+      "version": 6,
+      "nodes": [
+        9197122277,
+        13520558757,
+        11472854451,
+        9197122276
+      ],
+      "snapshot": "2026-12-03T14:29:08Z",
+      "tags": {
+        "railway": "rail",
+        "name": "郑太客专线",
+        "name:zh": "郑太客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    11472854451,
+    13520558757
+  ],
+  "distanceMetres": {
+    "toSiding": 50,
+    "toThrough": 72
+  }
+}

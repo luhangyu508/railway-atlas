@@ -1,0 +1,53 @@
+{
+  "name": "商城",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=92299411",
+  "stationCoordinate": [
+    115.4367,
+    31.95554
+  ],
+  "throughName": "宁西线",
+  "siding": {
+    "id": 642183467,
+    "version": 2,
+    "nodes": [
+      6046328203,
+      6046328202,
+      6046328201,
+      6046328200,
+      6046328199
+    ],
+    "snapshot": "2026-12-03T14:28:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 642183472,
+      "version": 8,
+      "nodes": [
+        5405873653,
+        6046328203,
+        14394335080,
+        6046328199,
+        6046328198,
+        5405873018
+      ],
+      "snapshot": "2026-12-03T14:28:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "宁西线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    6046328203,
+    6046328199
+  ],
+  "distanceMetres": {
+    "toSiding": 73,
+    "toThrough": 57
+  }
+}

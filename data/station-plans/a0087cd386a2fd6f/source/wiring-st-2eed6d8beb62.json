@@ -1,0 +1,56 @@
+{
+  "name": "淮南东",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95556397",
+  "stationCoordinate": [
+    117.1450969,
+    32.6477164
+  ],
+  "throughName": "合蚌客专线",
+  "siding": {
+    "id": 456815295,
+    "version": 2,
+    "nodes": [
+      2387027918,
+      4530501452,
+      4530501451,
+      4530501450,
+      4530501449,
+      4530501437,
+      4530501436
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 456815301,
+      "version": 8,
+      "nodes": [
+        5926791276,
+        4530501468,
+        2387027922,
+        4530501436,
+        4530501453,
+        2387027918,
+        4530501459
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "合蚌客专线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    2387027918,
+    4530501436
+  ],
+  "distanceMetres": {
+    "toSiding": 31,
+    "toThrough": 37
+  }
+}

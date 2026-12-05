@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" role="img" aria-label="闻喜站附近已测绘轨道">
+<title>闻喜站附近已测绘轨道</title>
+<defs><pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#e4e9e3" stroke-width=".8"/></pattern></defs>
+<rect width="100%" height="100%" fill="#f7f8f3"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M607.0 3.5 L610.22 -0.0 M593.22 26.4 L606.34 7.61 L612.02 -0.0 M565.03 56.49 L581.94 35.34 L593.09 20.66 L607.0 3.5 M557.92 66.01 L565.03 56.49 M554.56 62.92 L562.62 53.93 M527.97 104.38 L557.92 66.01 M562.62 53.93 L570.52 45.12 M548.91 69.21 L554.56 62.92 M555.5 64.23 L527.97 104.38 M574.58 39.83 L607.0 3.5 M272.73 414.76 L225.09 476.0 M272.73 414.76 L478.3 149.35 L488.09 136.82 L500.1 122.72 L512.7 108.36 L531.29 88.59 L548.91 69.21 M239.49 476.0 L248.29 465.83 L258.99 451.57 L527.97 104.38 M233.0 476.0 L244.08 461.62 L260.46 441.91 L495.92 136.91 L548.91 69.21 M230.88 476.0 L235.6 468.8 L246.37 452.29 L272.73 414.76" stroke="#aa622b" stroke-width="1.65"/><path d="M236.63 476.0 L429.04 228.05 L491.36 147.73 L555.5 64.23 M563.23 54.4 L570.52 45.12 L574.58 39.83 L605.74 -0.0 M555.5 64.23 L563.23 54.4" stroke="#18584c" stroke-width="2.25"/></g>
+<g font-family="system-ui,sans-serif"><circle cx="440.0" cy="238.0" r="5" fill="#173d36" stroke="white" stroke-width="2"/>
+<rect x="451.0" y="206.0" width="74" height="25" rx="4" fill="#fff" stroke="#b5c6bf"/><text x="458.0" y="224.0" font-size="15" fill="#173d36">闻喜站</text>
+<g transform="translate(847 37)"><circle r="23" fill="#fff" fill-opacity=".94" stroke="#bdcbc4"/><text text-anchor="middle" y="-8" font-size="11" font-weight="bold" fill="#1b433b">N</text><path d="M0 -5l-6 16 6-4 6 4z" fill="#1b433b"/></g>
+<rect x="0" y="441" width="880" height="35" fill="#fff" fill-opacity=".96"/>
+<g font-size="13" fill="#233f3b"><path d="M18 459h20" stroke="#18584c" stroke-width="3"/><text x="45" y="464">干线 / 支线</text><path d="M138 459h20" stroke="#aa622b" stroke-width="3"/><text x="165" y="464">站线 / 辅助线</text><text x="800.5" y="458" text-anchor="middle">200 m</text>
+<path d="M747 461v5h107v-5" fill="none" stroke="#244c43" stroke-width="1.8"/></g></g></svg>

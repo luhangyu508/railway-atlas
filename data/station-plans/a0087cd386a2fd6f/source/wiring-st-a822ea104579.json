@@ -1,0 +1,58 @@
+{
+  "name": "焉耆",
+  "article": "https://zh.wikipedia.org/w/index.php?oldid=95557173",
+  "stationCoordinate": [
+    86.5439791,
+    42.0749339
+  ],
+  "throughName": "南疆线",
+  "siding": {
+    "id": 330732738,
+    "version": 2,
+    "nodes": [
+      9082309832,
+      3377272183,
+      9082309828,
+      3377275911,
+      3377275908
+    ],
+    "snapshot": "2026-12-03T14:27:06Z",
+    "tags": {
+      "railway": "rail",
+      "service": "siding"
+    }
+  },
+  "through": [
+    {
+      "id": 330756740,
+      "version": 10,
+      "nodes": [
+        9082371220,
+        9082309825,
+        269846089,
+        9082309832,
+        9082309829,
+        14358227618,
+        3377275908,
+        9082309848,
+        9082355154,
+        3375279495
+      ],
+      "snapshot": "2026-12-03T14:27:06Z",
+      "tags": {
+        "railway": "rail",
+        "name": "南疆线",
+        "name:zh": "南疆线",
+        "usage": "main"
+      }
+    }
+  ],
+  "joins": [
+    9082309832,
+    3377275908
+  ],
+  "distanceMetres": {
+    "toSiding": 25,
+    "toThrough": 30
+  }
+}
