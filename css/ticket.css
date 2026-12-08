@@ -34,6 +34,10 @@
 #list-items button { margin-left:8px; min-height:32px; font-size:.78rem; }
 #list-empty { font-size:.9rem; color:var(--muted); }
 .ticket-print-list .ticket-actions { margin:10px 0 0; }
+.ticket-print-options { display:flex; align-items:end; flex-wrap:wrap; gap:10px 16px; padding:5px 0; color:var(--muted); font-size:.83rem; }
+.ticket-print-options label { display:grid; gap:4px; font-weight:650; }
+.ticket-print-options select { min-height:38px; min-width:112px; border:1px solid #c6d7ce; border-radius:6px; background:#fafcf9; color:var(--ink); padding:6px 9px; font:inherit; }
+.ticket-editor-heading > div { display:flex; flex-wrap:wrap; justify-content:end; gap:6px; }
 #ticket-transfer { padding:0 18px 18px; }
 #ticket-transfer img { width:100%; height:auto; }
 #ticket-transfer input { width:100%; }
@@ -51,10 +55,14 @@
 @media(max-width:390px) { .ticket-editor .ticket-fields { gap:10px 7px; } .ticket-studio { padding-left:10px; padding-right:10px; } }
 @media print {
   @page { size:A4 portrait; margin:10mm; }
+  @page ticketLandscape { size:A4 landscape; margin:10mm; }
   body { background:white; }
+  body.ticket-print-landscape { page:ticketLandscape; }
   body > :not(.ticket-print-only) { display:none!important; }
   .ticket-print-only { display:block; }
-  .ticket-print-page { display:grid; grid-template-columns:repeat(2,86mm); gap:4mm; justify-content:center; align-content:start; break-after:page; page-break-after:always; }
+  .ticket-print-page { display:grid; grid-template-columns:repeat(2,var(--ticket-width,86mm)); gap:4mm; justify-content:center; align-content:start; break-after:page; page-break-after:always; }
+  body.ticket-print-landscape .ticket-print-page { grid-template-columns:repeat(3,var(--ticket-width,86mm)); }
+  body.ticket-print-landscape.ticket-print-wide .ticket-print-page { grid-template-columns:repeat(2,var(--ticket-width,90mm)); }
   .ticket-print-page:last-child { break-after:auto; page-break-after:auto; }
-  .ticket-print-page canvas { display:block; width:86mm; height:auto; break-inside:avoid; }
+  .ticket-print-page canvas { display:block; width:var(--ticket-width,86mm); height:auto; break-inside:avoid; }
 }

@@ -7,7 +7,7 @@
   <title>火车票生成 · 中国铁路图鉴</title>
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/site.css?v=16be2544491df16c">
-  <link rel="stylesheet" href="css/ticket.css?v=2c993b9b786c4f32">
+  <link rel="stylesheet" href="css/ticket.css?v=8db25d5bb08febe7">
   <script>
     const directoryQuery = new URLSearchParams(location.search);
     if (["q","bureau","view","nature","group","state","id","page"].some(key => directoryQuery.has(key))) {
@@ -23,25 +23,32 @@
   <div class="ticket-layout">
     <section class="ticket-preview" aria-labelledby="preview-heading">
       <div class="ticket-preview-bar"><h2 id="preview-heading">票面预览</h2><div><button id="zoom-out" type="button" aria-label="缩小预览">−</button><output id="zoom-value">100%</output><button id="zoom-in" type="button" aria-label="放大预览">＋</button></div></div>
-      <div class="ticket-mount"><canvas id="ticket-canvas" width="1200" height="700" role="img" aria-label="模拟纪念票"></canvas></div>
-      <div class="ticket-actions"><button id="save-ticket" class="ticket-primary" type="button">保存 PNG</button><button id="flip-ticket" type="button" aria-pressed="false">查看背面</button><button id="share-ticket" type="button">复制分享链接</button><button id="add-ticket" type="button">加入打印清单</button></div>
+      <div class="ticket-mount"><canvas id="ticket-canvas" width="1200" height="820" role="img" aria-label="模拟纪念票"></canvas></div>
+      <div class="ticket-actions"><button id="save-ticket" class="ticket-primary" type="button">保存当前面 PNG</button><button id="save-both" type="button">保存正反面</button><button id="flip-ticket" type="button" aria-pressed="false">查看背面</button><button id="share-ticket" type="button">复制分享链接</button><button id="add-ticket" type="button">加入打印清单</button></div>
       <p id="ticket-status" role="status"></p>
       <div id="ticket-transfer" hidden></div>
       <details class="ticket-print-list" id="print-list"><summary>打印清单 <span id="list-count">0</span></summary>
         <ol id="list-items"></ol><p id="list-empty">把想一起打印的票面加入清单，可在 A4 纸上排版。</p>
+        <div class="ticket-print-options">
+          <label>纸张方向<select id="print-orientation"><option>纵向</option><option>横向</option></select></label>
+          <label>票面宽度<select id="print-width"><option value="80">80 mm</option><option value="86" selected>86 mm</option><option value="90">90 mm</option></select></label>
+          <span>按所选尺寸自动分页</span>
+        </div>
         <div class="ticket-actions"><button id="print-tickets" type="button">打印 / 存为 PDF</button><button id="clear-list" type="button">清空清单</button></div>
       </details>
     </section>
     <section class="ticket-editor" aria-labelledby="edit-heading">
-      <div class="ticket-editor-heading"><h2 id="edit-heading">编辑车票</h2><button id="sample-ticket" type="button">换个示例 ↻</button></div>
+      <div class="ticket-editor-heading"><h2 id="edit-heading">编辑车票</h2><div><button id="sample-ticket" type="button">换个示例 ↻</button><button id="reset-ticket" type="button">恢复默认</button></div></div>
       <form id="ticket-form" autocomplete="off"></form>
     </section>
   </div>
-  <p class="ticket-foot">票样在本机生成，仅供收藏。<a href="https://www.elpwc.com/simticket?com=0&amp;ticket=4" rel="noopener">票面编辑功能参考 SimTicket</a> · <a href="assets/ticket/moerail-LICENSE.txt">席别资料及许可</a></p>
+  <p class="ticket-foot">票样仅供收藏，不可乘车或报销；分享链接不包含乘车人姓名、证件尾号和二维码内容。<a href="https://www.elpwc.com/simticket?com=0&amp;ticket=4" rel="noopener">票面功能参考 SimTicket</a> · <a href="assets/ticket/moerail-LICENSE.txt">席别资料许可</a> · <a href="assets/ticket/qrcode-generator-LICENSE.txt">二维码组件许可</a></p>
 </main>
 <div class="ticket-print-only" id="print-sheets"></div>
 <script src="js/ui.js?v=08eba5a70f1b1915"></script>
-<script src="js/ticket-draw.js?v=5788e6ede84095b2"></script>
-<script src="js/ticket.js?v=52a2549a2d07e106"></script>
+<script src="js/qrcode-generator.js?v=1.4.4"></script>
+<script src="js/qrcode-utf8.js?v=1.4.4"></script>
+<script src="js/ticket-draw.js?v=435591bd03e6a2af"></script>
+<script src="js/ticket.js?v=0680048bf9698fa8"></script>
 </body>
 </html>

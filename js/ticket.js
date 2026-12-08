@@ -13,7 +13,7 @@
   const suggest = (key,label,value,items,config={}) => field(key,label,value,{items,...config});
   const groups = [
     ["行程",true,[
-      pick("family","票种",["计算机客票","卡片式客票","II 型客票（1984）","JR 风格旅行票"]),
+      pick("family","票面版型",["计算机客票","卡片式客票","II 型客票（1984）","JR 风格旅行票"]),
       pick("edition","计算机客票版式",["1996版","1997版","2000版","2006版","2007版","和谐号版","2009版","2011版","2015版","2022版","通用版"],"2022版"),
       field("from","出发站","北京南",{list:"ticket-stations",required:true}),
       field("to","到达站","上海虹桥",{list:"ticket-stations",required:true}),
@@ -42,12 +42,17 @@
       suggest("viaType","中转列车种别","",["普客到底","普快到底","特快到底"]),
       pick("deadhead","回送车次",["否","是"]),
       field("seller","售票处","",{max:32}),field("gate","检票口","",{max:16}),
-      pick("displayTop","票面顶部",["中国铁路图鉴","检票口","售票站"]),
+      pick("displayTop","票面顶部",["中国铁路图鉴","检票口","售票站","不显示"]),
+      pick("cornerInfo","右上角信息",["不显示","售票处","检票口","售票处 + 检票口"],"售票处"),
+      pick("international","联运标记",["无","国际联运（纪念）","港澳联运（纪念）"],"无"),
+      pick("validity","有效信息",["限乘当日当次车","中途下车失效","在2日内有效","在3日内有效","随原票使用","随原票使用有效","随乘车证使用","不显示"],"限乘当日当次车"),
+      pick("refundText","附加说明",["不显示","仅供报销使用","变更到站","退票费","中转签证","乘车证签证","始发改签","乘车纪念"],"不显示"),
       pick("hk","香港西九龙发售样式",["否","是"]),
       suggest("payment","售票方式","",["网","现","微","银","支","京","工","农","中","招","建","赠","补","国际联运","列车补票","到站补票"]),
-      field("alias","乘车人昵称","",{max:18,placeholder:"可选"}),
-      suggest("idType","证件种类","纪念证",["纪念证","居民身份证","中国护照","外国护照","港澳通行证","台湾居民来往大陆通行证","调度命令","其他"]),
-      field("idTail","票面证件尾号","",{max:4,placeholder:"最多四位"}),
+      pick("showPassenger","乘车人信息",["隐藏","显示姓名和证件尾号"],"隐藏"),
+      field("alias","乘车人姓名或纪念称呼","",{max:18,placeholder:"仅在票面显示；不会写入分享链接"}),
+      suggest("idType","证件种类","中国铁路纪念票（JN）",["居民身份证（JM）","中国护照（HZ）","外国护照（WH）","港澳通行证（NG）","大陆居民往来台湾通行证（NT）","港澳居民来往内地通行证（GN）","台湾居民来往大陆通行证（TN）","其他（QT）","调度命令（DL）","中国铁路纪念票（JN）"]),
+      field("idTail","证件末四位（选填）","",{max:4,placeholder:"最多四位，不要输入完整号码"}),
       field("country","国家或地区代码","",{max:6}),
       suggest("extra","行程附注","",["乘车纪念","随原票使用","中转签证","始发改签","变更到站","全程留念"],{max:65})
     ]],
@@ -59,8 +64,10 @@
       field("shiftX","横向偏移（像素）","0",{type:"number",min:-12,max:12,step:1}),
       field("shiftY","纵向偏移（像素）","0",{type:"number",min:-12,max:12,step:1}),
       field("mark","附加水印文字","",{max:24}),
-      pick("symbol","装饰码",["装饰方格","英文票样章"]),
+      pick("showQR","二维码",["隐藏","显示纪念二维码"],"隐藏"),
+      field("qrData","二维码纪念内容","",{max:180,wide:true,placeholder:"可填纪念文字；不要填身份证号、订单号或真实车票数据"}),
       field("issue","纪念票号","ATLAS 0001",{max:22}),
+      pick("showBarcode","装饰条纹",["隐藏","显示纪念条纹"],"显示纪念条纹"),
       field("customId","自定标识码","",{max:24}),
       field("machine","售票机 / TMIS 标记","",{max:22}),
       field("settle","结账日期","",{type:"date"}),
@@ -143,8 +150,22 @@
     canvas.setAttribute("aria-label",(back?"纪念票背面":"模拟纪念票")+"，"+state.from+"至"+state.to+"，"+state.train+"次，"+state.date+" "+state.time);
     $("flip-ticket").textContent=back?"查看正面":"查看背面";
     $("flip-ticket").setAttribute("aria-pressed",String(back));
-    inputs.get("edition").closest("label").hidden=state.family!=="计算机客票";
-    inputs.get("japanKind").closest("label").hidden=state.family!=="JR 风格旅行票";
+    const computer=state.family==="计算机客票", japanese=state.family==="JR 风格旅行票";
+    inputs.get("edition").closest("label").hidden=!computer;
+    inputs.get("paper").closest("label").hidden=!computer;
+    inputs.get("frame").closest("label").hidden=!computer;
+    inputs.get("arrow").closest("label").hidden=!computer;
+    inputs.get("showQR").closest("label").hidden=!computer;
+    inputs.get("qrData").closest("label").hidden=!computer || state.showQR!=="显示纪念二维码";
+    inputs.get("showBarcode").closest("label").hidden=!computer || state.showQR==="显示纪念二维码";
+    inputs.get("japanKind").closest("label").hidden=!japanese;
+    inputs.get("international").closest("label").hidden=japanese;
+    inputs.get("cornerInfo").closest("label").hidden=japanese;
+    inputs.get("displayTop").closest("label").hidden=japanese;
+    inputs.get("showPassenger").closest("label").hidden=japanese;
+    inputs.get("alias").closest("label").hidden=japanese || state.showPassenger!=="显示姓名和证件尾号";
+    inputs.get("idType").closest("label").hidden=japanese || state.showPassenger!=="显示姓名和证件尾号";
+    inputs.get("idTail").closest("label").hidden=japanese || state.showPassenger!=="显示姓名和证件尾号";
   }
   function schedule(){ if(!pending){pending=true;requestAnimationFrame(render);} }
   function load(raw,side=false){
@@ -198,6 +219,24 @@
     load({...defaults,from,to,fromForeign,toForeign,train,time,seatClass,paper,edition,issue:"ATLAS "+String(serial[0]%1000000).padStart(6,"0")});
     $("ticket-transfer").hidden=true; announce("已换用虚构示例行程。");
   };
+  $("reset-ticket").onclick=()=>{
+    const url=new URL(location.href);url.hash="";history.replaceState(null,"",url);
+    load(defaults);$("ticket-transfer").hidden=true;announce("已恢复默认纪念票样。");
+  };
+  $("save-both").onclick=()=>{
+    if(!ticketReady())return;
+    const data={...state};
+    for(const side of [false,true]){
+      const output=document.createElement("canvas");ticketArt.draw(output,data,side);
+      output.toBlob(blob=>{
+        if(!blob){announce("图像生成失败，请重试。");return;}
+        const url=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=url;link.download=[data.date,safeName(data.from),safeName(data.to),side?"背面":"正面","纪念票"].join("-")+".png";
+        document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      },"image/png");
+    }
+    announce("正在保存正反两面 PNG；证件信息仅使用你手动填写的尾四位。");
+  };
   function safeName(s){return s.replace(/[^\p{L}\p{N}-]/gu,"").slice(0,24);}
   let imageUrl="";
   $("save-ticket").onclick=()=>{
@@ -216,7 +255,7 @@
   function shareURL(){
     const data={};
     defs.forEach(d=>{if(d.key==="date"||state[d.key]!==defaults[d.key])data[d.key]=state[d.key];});
-    delete data.alias;delete data.idTail;delete data.idType;delete data.country;
+    delete data.alias;delete data.idTail;delete data.idType;delete data.country;delete data.qrData;
     const url=new URL(location.href);url.search="";url.hash="ticket="+encodeURIComponent(JSON.stringify({v:1,data,back}));
     return url.href;
   }
@@ -262,16 +301,22 @@
   $("clear-list").onclick=()=>{basket=[];saveBasket();announce("已清空本机打印清单。");};
   function preparePrint(){
     const sheets=$("print-sheets"),items=basket.length?basket:[{data:state,back}];
-    const signature=JSON.stringify(items);
+    const orientation=$("print-orientation").value, ticketWidth=$("print-width").value;
+    const landscape=orientation==="横向", wide=Number(ticketWidth)>86;
+    const perPage=landscape?(wide?6:9):8;
+    const signature=JSON.stringify({items,orientation,ticketWidth});
+    document.body.classList.toggle("ticket-print-landscape",landscape);
+    document.body.classList.toggle("ticket-print-wide",wide);
+    sheets.style.setProperty("--ticket-width",ticketWidth+"mm");
     if(sheets.childElementCount && sheets.dataset.signature===signature)return;
     sheets.dataset.signature=signature; sheets.replaceChildren();let page;
     items.forEach((item,i)=>{
-      if(i%10===0){page=document.createElement("div");page.className="ticket-print-page";sheets.append(page);}
+      if(i%perPage===0){page=document.createElement("div");page.className="ticket-print-page";sheets.append(page);}
       const out=document.createElement("canvas");ticketArt.draw(out,item.data,item.back,.5);page.append(out);
     });
   }
   window.addEventListener("beforeprint",preparePrint);
-  window.addEventListener("afterprint",()=>$("print-sheets").replaceChildren());
+  window.addEventListener("afterprint",()=>{$("print-sheets").replaceChildren();document.body.classList.remove("ticket-print-landscape","ticket-print-wide");});
   $("print-tickets").onclick=()=>{if(!basket.length&&!ticketReady())return;preparePrint();window.print();};
   try{const stored=JSON.parse(localStorage.getItem(key));if(Array.isArray(stored))basket=stored.slice(0,80).filter(item=>item && typeof item.data==="object").map(item=>({data:normalize(item.data),back:item.back===true}));}catch{}
   shareLoad();showBasket();setZoom(1);addEventListener("hashchange",shareLoad);
