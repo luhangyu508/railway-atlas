@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="在中国铁路图鉴制作属于自己的铁路纪念票，编辑行程与票面、保存图像或排版打印。">
+  <meta name="description" content="选择两款铁路纪念票面，编辑行程信息，保存高清纪念票样或排版打印。">
   <title>火车票生成 · 中国铁路图鉴</title>
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/site.css?v=16be2544491df16c">
-  <link rel="stylesheet" href="css/ticket.css?v=8db25d5bb08febe7">
+  <link rel="stylesheet" href="css/ticket.css?v=20261209-two-ticket-styles">
   <script>
     const directoryQuery = new URLSearchParams(location.search);
     if (["q","bureau","view","nature","group","state","id","page"].some(key => directoryQuery.has(key))) {
@@ -19,12 +19,12 @@
 <header></header>
 <main class="ticket-studio">
   <nav class="ticket-crumb" aria-label="面包屑"><a href="./">地图探索</a><span>/</span>火车票生成</nav>
-  <div class="ticket-heading"><h1>火车票生成</h1><a href="railway-directory.html">查看全国铁路目录 →</a></div>
+  <div class="ticket-heading"><h1>火车票生成</h1><p>两款纪念票面 · 信息可编辑 · 高清 PNG 导出</p></div>
   <div class="ticket-layout">
     <section class="ticket-preview" aria-labelledby="preview-heading">
       <div class="ticket-preview-bar"><h2 id="preview-heading">票面预览</h2><div><button id="zoom-out" type="button" aria-label="缩小预览">−</button><output id="zoom-value">100%</output><button id="zoom-in" type="button" aria-label="放大预览">＋</button></div></div>
-      <div class="ticket-mount"><canvas id="ticket-canvas" width="1200" height="820" role="img" aria-label="模拟纪念票"></canvas></div>
-      <div class="ticket-actions"><button id="save-ticket" class="ticket-primary" type="button">保存当前面 PNG</button><button id="save-both" type="button">保存正反面</button><button id="flip-ticket" type="button" aria-pressed="false">查看背面</button><button id="share-ticket" type="button">复制分享链接</button><button id="add-ticket" type="button">加入打印清单</button></div>
+      <div class="ticket-mount"><canvas id="ticket-canvas" width="1600" height="1000" role="img" aria-label="模拟纪念票"></canvas></div>
+      <div class="ticket-actions"><button id="save-ticket" class="ticket-primary" type="button">保存高清 PNG</button><button id="share-ticket" type="button">复制分享链接</button><button id="add-ticket" type="button">加入打印清单</button></div>
       <p id="ticket-status" role="status"></p>
       <div id="ticket-transfer" hidden></div>
       <details class="ticket-print-list" id="print-list"><summary>打印清单 <span id="list-count">0</span></summary>
@@ -42,13 +42,13 @@
       <form id="ticket-form" autocomplete="off"></form>
     </section>
   </div>
-  <p class="ticket-foot">票样仅供收藏，不可乘车或报销；分享链接不包含乘车人姓名、证件尾号和二维码内容。<a href="https://www.elpwc.com/simticket?com=0&amp;ticket=4" rel="noopener">票面功能参考 SimTicket</a> · <a href="assets/ticket/moerail-LICENSE.txt">席别资料许可</a> · <a href="assets/ticket/qrcode-generator-LICENSE.txt">二维码组件许可</a></p>
+  <p class="ticket-foot">仅提供红色斜纹纪念票、蓝色圆角磁票两款样式。票样仅供收藏，不可乘车或报销；分享链接不包含纪念称呼和乘车人个人信息。二维码仅标识纪念票样。<a href="assets/ticket/moerail-LICENSE.txt">席别资料许可</a> · <a href="assets/ticket/qrcode-generator-LICENSE.txt">二维码组件许可</a></p>
 </main>
 <div class="ticket-print-only" id="print-sheets"></div>
 <script src="js/ui.js?v=08eba5a70f1b1915"></script>
 <script src="js/qrcode-generator.js?v=1.4.4"></script>
 <script src="js/qrcode-utf8.js?v=1.4.4"></script>
-<script src="js/ticket-draw.js?v=435591bd03e6a2af"></script>
-<script src="js/ticket.js?v=0680048bf9698fa8"></script>
+<script src="js/ticket-draw.js?v=20261209-two-ticket-styles"></script>
+<script src="js/ticket.js?v=20261209-two-ticket-styles"></script>
 </body>
 </html>

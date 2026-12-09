@@ -4,6 +4,7 @@
 .ticket-heading,.ticket-preview-bar,.ticket-editor-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .ticket-heading { margin:16px 0 25px; flex-wrap:wrap; }
 .ticket-heading h1 { margin:0; font-size:clamp(2rem,3.3vw,3.2rem); line-height:1.2; letter-spacing:-.045em; }
+.ticket-heading p { margin:0; color:var(--muted); font-size:.9rem; }
 .ticket-heading a,.ticket-foot a { text-decoration:underline; text-underline-offset:3px; color:var(--deep); }
 .ticket-heading a { font-size:.89rem; }
 .ticket-layout { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(318px,.87fr); gap:clamp(14px,2.4vw,36px); align-items:start; }
