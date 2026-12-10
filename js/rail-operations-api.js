@@ -18,10 +18,14 @@
     return Object.assign(new Error(message), {code});
   }
   async function lookup({query, date = today(), signal}) {
-    if (!parse(query)) throw error("invalid", "请输入车次号、完整车组号或四位车组号。");
+    const parsed = parse(query);
+    if (!parsed) throw error("invalid", "请输入车次号、完整车组号或四位车组号。");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw error("invalid", "请选择有效的观测日期。");
     const origin = location.hostname === "luhangyu508.github.io" ? hosted : location.origin;
     const url = new URL("/api/rail-operations", origin);
-    url.searchParams.set("q", query);
+    // Always send the canonical value returned by parse; do not leak raw spaces,
+    // full-width characters, lowercase letters or hyphen variants to the API.
+    url.searchParams.set("q", parsed.query);
     url.searchParams.set("date", date);
     const controller = new AbortController();
     function abort() { controller.abort(); }
